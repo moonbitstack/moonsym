@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonsym",
+  "moonbitstack/moonsym/codegen",
+}
+
+pkgtype(kind: "executable")

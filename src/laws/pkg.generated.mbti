@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/laws"
+
+// Values
+pub fn law_cse_non_negative(Int32, Int32) -> Bool
+
+pub fn law_diff_power_deg(Int32) -> Bool
+
+pub fn law_poly_mul_deg(Int32, Int32) -> Bool
+
+pub fn law_sym_mat_det_size(Int32) -> Bool
+
+pub fn law_taylor_term_count(Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

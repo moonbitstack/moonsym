@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/codegen"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonsym/expr",
+}
+
+// Values
+pub fn cse(@expr.SymArena, Array[@expr.ExprId]) -> CseProgram
+
+pub fn lower_i32_to_wasm(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
+
+pub fn sparse_hessian(@expr.SymArena, @expr.ExprId, Array[String]) -> Array[SparseEntry]
+
+pub fn sparse_jacobian(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> Array[SparseEntry]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct CseProgram {
+  temps : Array[(@expr.ExprId, @expr.ExprNode)]
+  outputs : Array[@expr.ExprId]
+}
+
+#derive(Eq, @debug.Debug)
+pub struct SparseEntry {
+  row : Int32
+  col : Int32
+  expr : @expr.ExprId
+}
+
+// Type aliases
+
+// Traits

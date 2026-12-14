@@ -1,0 +1,4 @@
+members = [
+  "../../base/moonir",
+  ".",
+]

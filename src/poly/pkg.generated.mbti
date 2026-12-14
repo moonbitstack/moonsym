@@ -1,0 +1,37 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/poly"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn groebner_buchberger(Array[Poly], Array[String]) -> Array[Poly]
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct Poly {
+  terms : Array[Term]
+}
+pub fn Poly::add(Self, Self) -> Self
+pub fn Poly::const_int(Int64) -> Self
+pub fn Poly::from_terms(Array[Term]) -> Self
+pub fn Poly::is_zero(Self) -> Bool
+pub fn Poly::mul(Self, Self) -> Self
+pub fn Poly::reduce(Self, Array[Self], Array[String]) -> Self
+pub fn Poly::sub(Self, Self) -> Self
+pub fn Poly::var_sym(String) -> Self
+pub fn Poly::zero() -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct Term {
+  num : Int64
+  den : Int64
+  powers : Map[String, Int32]
+}
+
+// Type aliases
+
+// Traits

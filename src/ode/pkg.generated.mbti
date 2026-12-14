@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/ode"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonsym/expr",
+}
+
+// Values
+pub fn eval_second_order_ivp(OdeSolution, Double, Double, Double) -> Double
+
+pub fn format_expr(@expr.SymArena, @expr.ExprId) -> String
+
+pub fn solve_first_order_linear(Double, Double) -> OdeSolution
+
+pub fn solve_second_order_const(Double, Double, Double) -> OdeSolution
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum OdeSolution {
+  RealDistinct(r1~ : Double, r2~ : Double)
+  RealRepeated(r~ : Double)
+  ComplexConjugate(alpha~ : Double, beta~ : Double)
+  FirstOrder(p~ : Double, q~ : Double, expr~ : String)
+}
+
+// Type aliases
+
+// Traits

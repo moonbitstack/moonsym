@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/cas"
+
+import {
+  "moonbitstack/moonsym/expr",
+}
+
+// Values
+pub fn check_assumption_sat(String) -> Bool
+
+pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
+
+pub fn integrate(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn taylor(@expr.SymArena, @expr.ExprId, String, Double, Int32) -> @expr.ExprId
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

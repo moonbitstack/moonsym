@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moonsym/expr",
+  "moonbitstack/moonsym/cas",
+  "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/wasm",
+}

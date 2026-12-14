@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/linalg"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonsym/expr",
+}
+
+// Values
+pub fn char_poly(@expr.SymArena, SymMat, String) -> @expr.ExprId
+
+pub fn det(@expr.SymArena, SymMat) -> @expr.ExprId
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub struct SymMat {
+  rows : Int32
+  cols : Int32
+  data : Array[@expr.ExprId]
+}
+pub fn SymMat::at(Self, Int32, Int32) -> @expr.ExprId
+pub fn SymMat::new(Int32, Int32, Array[@expr.ExprId]) -> Self
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,12 @@
+import {
+  "moonbitstack/moonsym/expr",
+  "moonbitstack/moonsym/cas",
+  "moonbitstack/moonsym/codegen",
+}
+
+import {
+  "moonbitstack/moonsym/poly",
+  "moonbitstack/moonsym/ode",
+  "moonbitstack/moonsym/linalg",
+  "moonbitlang/core/math",
+} for "test"

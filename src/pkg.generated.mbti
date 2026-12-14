@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym"
+
+import {
+  "moonbitstack/moonsym/codegen",
+  "moonbitstack/moonsym/expr",
+}
+
+// Values
+pub fn arena() -> @expr.SymArena
+
+pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
+
+pub fn integrate(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn sparse_jacobian(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> Array[@codegen.SparseEntry]
+
+pub fn taylor(@expr.SymArena, @expr.ExprId, String, Double, Int32) -> @expr.ExprId
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

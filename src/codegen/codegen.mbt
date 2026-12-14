@@ -1,0 +1,143 @@
+///|
+#derive(Eq, Debug)
+pub struct SparseEntry {
+  row : Int32
+  col : Int32
+  expr : @expr.ExprId
+}
+
+///|
+#derive(Eq, Debug)
+pub struct CseProgram {
+  temps : Array[(@expr.ExprId, @expr.ExprNode)]
+  outputs : Array[@expr.ExprId]
+}
+
+///|
+pub fn cse(arena : @expr.SymArena, roots : Array[@expr.ExprId]) -> CseProgram {
+  let temps : Array[(@expr.ExprId, @expr.ExprNode)] = []
+  let seen : Map[@expr.ExprId, Bool] = Map([])
+  fn visit(id : @expr.ExprId) {
+    if seen.get(id).unwrap_or(false) {
+      return
+    }
+    seen[id] = true
+    let node = arena.node(id)
+    match node {
+      Add(xs) | Mul(xs) =>
+        for x in xs {
+          visit(x)
+        }
+      Pow(b, _) | Sin(b) | Cos(b) | Exp(b) | Ln(b) => visit(b)
+      Rat(_, _) | Sym(_) => ()
+    }
+    temps.push((id, node))
+  }
+  for r in roots {
+    visit(r)
+  }
+  { temps, outputs: roots, }
+}
+
+///|
+pub fn sparse_jacobian(
+  arena : @expr.SymArena,
+  funcs : Array[@expr.ExprId],
+  vars : Array[String],
+) -> Array[SparseEntry] {
+  let entries : Array[SparseEntry] = []
+  for r = 0; r < funcs.length(); r = r + 1 {
+    for c = 0; c < vars.length(); c = c + 1 {
+      let d = @cas.diff(arena, funcs[r], vars[c])
+      if !arena.is_zero(d) {
+        entries.push({ row: r, col: c, expr: d, })
+      }
+    }
+  }
+  entries
+}
+
+///|
+pub fn sparse_hessian(
+  arena : @expr.SymArena,
+  f : @expr.ExprId,
+  vars : Array[String],
+) -> Array[SparseEntry] {
+  let entries : Array[SparseEntry] = []
+  for r = 0; r < vars.length(); r = r + 1 {
+    let df = @cas.diff(arena, f, vars[r])
+    if arena.is_zero(df) {
+      continue
+    }
+    for c = r; c < vars.length(); c = c + 1 {
+      let d2f = @cas.diff(arena, df, vars[c])
+      if !arena.is_zero(d2f) {
+        entries.push({ row: r, col: c, expr: d2f, })
+      }
+    }
+  }
+  entries
+}
+
+///|
+pub fn lower_i32_to_wasm(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  params : Array[String],
+  fn_name~ : String = "sym_eval",
+) -> Bytes raise @ir.Refused {
+  let p_types = params.map(fn(_) { @ir.Type::I32 })
+  let f = @ir.Function::new(fn_name, p_types, @ir.Type::I32)
+  let entry = 0
+  let param_map : Map[String, Int32] = Map([])
+  for i = 0; i < params.length(); i = i + 1 {
+    param_map[params[i]] = f.param(i)
+  }
+  fn emit_expr(eid : @expr.ExprId) -> Int32 {
+    match arena.node(eid) {
+      Rat(n, d) => {
+        let v = if d != 0L { (n / d).to_int() } else { 0 }
+        f.emit(entry, @ir.Inst::ConstI32(v))
+      }
+      Sym(s) =>
+        match param_map.get(s) {
+          Some(pid) => pid
+          None => f.emit(entry, @ir.Inst::ConstI32(0))
+        }
+      Add(xs) => {
+        let mut acc = emit_expr(xs[0])
+        for i = 1; i < xs.length(); i = i + 1 {
+          let rhs = emit_expr(xs[i])
+          acc = f.emit(entry, @ir.Inst::Add(acc, rhs, @ir.Type::I32))
+        }
+        acc
+      }
+      Mul(xs) => {
+        let mut acc = emit_expr(xs[0])
+        for i = 1; i < xs.length(); i = i + 1 {
+          let rhs = emit_expr(xs[i])
+          acc = f.emit(entry, @ir.Inst::Mul(acc, rhs, @ir.Type::I32))
+        }
+        acc
+      }
+      Pow(b, exp) =>
+        if exp <= 0 {
+          f.emit(entry, @ir.Inst::ConstI32(1))
+        } else {
+          let bv = emit_expr(b)
+          let mut acc = bv
+          for _i = 1; _i < exp; _i = _i + 1 {
+            acc = f.emit(entry, @ir.Inst::Mul(acc, bv, @ir.Type::I32))
+          }
+          acc
+        }
+      _ => f.emit(entry, @ir.Inst::ConstI32(0))
+    }
+  }
+  let res = emit_expr(id)
+  ignore(f.emit(entry, @ir.Inst::Ret(Some(res))))
+  @ir.verify_function(f)
+  let m = @ir.Module::new("moonsym")
+  m.add_function(f)
+  @wasm.emit_wasm(m)
+}

@@ -1,0 +1,56 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/expr"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) struct ExprId {
+  id : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExprNode {
+  Rat(Int64, Int64)
+  Sym(String)
+  Add(Array[ExprId])
+  Mul(Array[ExprId])
+  Pow(ExprId, Int32)
+  Sin(ExprId)
+  Cos(ExprId)
+  Exp(ExprId)
+  Ln(ExprId)
+}
+
+pub struct SymArena {
+  nodes : Array[ExprNode]
+}
+pub fn SymArena::add(Self, ExprId, ExprId) -> ExprId
+pub fn SymArena::cos(Self, ExprId) -> ExprId
+pub fn SymArena::eval(Self, ExprId, Map[String, Double]) -> Double
+pub fn SymArena::exp(Self, ExprId) -> ExprId
+pub fn SymArena::int(Self, Int64) -> ExprId
+pub fn SymArena::intern(Self, ExprNode) -> ExprId
+pub fn SymArena::is_one(Self, ExprId) -> Bool
+pub fn SymArena::is_zero(Self, ExprId) -> Bool
+pub fn SymArena::ln(Self, ExprId) -> ExprId
+pub fn SymArena::mul(Self, ExprId, ExprId) -> ExprId
+pub fn SymArena::new() -> Self
+pub fn SymArena::node(Self, ExprId) -> ExprNode
+pub fn SymArena::pow(Self, ExprId, Int32) -> ExprId
+pub fn SymArena::rat(Self, Int64, Int64) -> ExprId
+pub fn SymArena::simplify_egraph_equiv(Self, ExprId, ExprId) -> Bool
+pub fn SymArena::sin(Self, ExprId) -> ExprId
+pub fn SymArena::sub(Self, ExprId, ExprId) -> ExprId
+pub fn SymArena::sym(Self, String) -> ExprId
+pub fn SymArena::to_infix(Self, ExprId) -> String
+
+// Type aliases
+
+// Traits
