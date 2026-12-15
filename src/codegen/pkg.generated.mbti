@@ -10,6 +10,12 @@ import {
 // Values
 pub fn cse(@expr.SymArena, Array[@expr.ExprId]) -> CseProgram
 
+pub fn eval_i32_vm(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Int32], opt? : Bool) -> Int32 raise
+
+pub fn lower_i32_to_elf64(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
+
+pub fn lower_i32_to_ir(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String, opt? : Bool) -> @ir.Module raise @ir.Refused
+
 pub fn lower_i32_to_wasm(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
 
 pub fn sparse_hessian(@expr.SymArena, @expr.ExprId, Array[String]) -> Array[SparseEntry]

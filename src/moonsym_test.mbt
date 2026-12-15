@@ -77,5 +77,32 @@ test "groebner, linalg det, ode, sparse jacobian and moonir wasm codegen" {
   let poly_expr = a.add(a.pow(x, 2), a.mul(a.int(2L), y))
   let wasm = @codegen.lower_i32_to_wasm(a, poly_expr, ["x", "y"])
   assert_true(wasm.length() > 8)
+  // Differential parity: symbolic eval == RegisterVm (O0) == RegisterVm (O2)
+  for pair in [(3, 4), (-5, 7), (0, 9)] {
+    let expected = pair.0 * pair.0 + 2 * pair.1
+    assert_eq(
+      @codegen.eval_i32_vm(
+        a,
+        poly_expr,
+        ["x", "y"],
+        [pair.0, pair.1][:],
+        opt=false,
+      ),
+      expected,
+    )
+    assert_eq(
+      @codegen.eval_i32_vm(
+        a,
+        poly_expr,
+        ["x", "y"],
+        [pair.0, pair.1][:],
+        opt=true,
+      ),
+      expected,
+    )
+  }
+  let elf = @codegen.lower_i32_to_elf64(a, poly_expr, ["x", "y"])
+  assert_eq(elf[0:4], b"\x7fELF"[:])
+  assert_true(elf.length() > 64)
   let _ = @math.sin(0.0)
 }

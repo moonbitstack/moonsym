@@ -2,5 +2,9 @@ import {
   "moonbitstack/moonsym/expr",
   "moonbitstack/moonsym/cas",
   "moonbitstack/moonir/ir",
+  "moonbitstack/moonir/pass",
+  "moonbitstack/moonir/vm",
+  "moonbitstack/moonir/isa",
+  "moonbitstack/moonir/obj",
   "moonbitstack/moonir/wasm",
 }

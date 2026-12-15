@@ -80,12 +80,15 @@ pub fn sparse_hessian(
 }
 
 ///|
-pub fn lower_i32_to_wasm(
+/// Lowers symbolic `id` to a verified `@ir.Module`, optionally running
+/// `@pass.PassPipeline::o2()`.
+pub fn lower_i32_to_ir(
   arena : @expr.SymArena,
   id : @expr.ExprId,
   params : Array[String],
   fn_name~ : String = "sym_eval",
-) -> Bytes raise @ir.Refused {
+  opt~ : Bool = true,
+) -> @ir.Module raise @ir.Refused {
   let p_types = params.map(fn(_) { @ir.Type::I32 })
   let f = @ir.Function::new(fn_name, p_types, @ir.Type::I32)
   let entry = 0
@@ -137,7 +140,46 @@ pub fn lower_i32_to_wasm(
   let res = emit_expr(id)
   ignore(f.emit(entry, @ir.Inst::Ret(Some(res))))
   @ir.verify_function(f)
+  let final_f = if opt { @pass.PassPipeline::o2().run(f) } else { f }
   let m = @ir.Module::new("moonsym")
-  m.add_function(f)
+  m.add_function(final_f)
+  m
+}
+
+///|
+pub fn lower_i32_to_wasm(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  params : Array[String],
+  fn_name~ : String = "sym_eval",
+) -> Bytes raise @ir.Refused {
+  let m = lower_i32_to_ir(arena, id, params, fn_name~, opt=true)
   @wasm.emit_wasm(m)
+}
+
+///|
+/// Evaluates symbolic `id` via `moonir/vm.RegisterVm` over `args`.
+pub fn eval_i32_vm(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  params : Array[String],
+  args : ArrayView[Int32],
+  opt~ : Bool = true,
+) -> Int32 raise {
+  let m = lower_i32_to_ir(arena, id, params, fn_name="sym_eval", opt~)
+  let vm = @vm.RegisterVm::new(m)
+  vm.call_i32("sym_eval", args)
+}
+
+///|
+/// Compiles symbolic `id` to a native `x86_64` `ELF64` object via `moonir/isa` + `moonir/obj`.
+pub fn lower_i32_to_elf64(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  params : Array[String],
+  fn_name~ : String = "sym_eval",
+) -> Bytes raise @ir.Refused {
+  let m = lower_i32_to_ir(arena, id, params, fn_name~, opt=true)
+  let cm = @isa.compile_module(@isa.X64Backend::new(), m)
+  @obj.emit_elf64(cm)
 }
