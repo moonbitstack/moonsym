@@ -1,6 +1,6 @@
 ---
 name: moonsym
-description: Symbolic CAS in MoonBit: hash-consed DAG, e-graph rewriting, Groebner bases, calculus, ODE, symbolic linalg, and sparse Jacobian codegen.
+description: "Symbolic CAS in MoonBit: hash-consed DAG, e-graph rewriting, Groebner bases, calculus, ODE, symbolic linalg, and sparse Jacobian codegen."
 ---
 
 # moonsym
