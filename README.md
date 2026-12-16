@@ -12,3 +12,7 @@ test "readme_quick_start" {
   assert_eq(a.eval(df, Map([("x", 2.0)])), 12.0)
 }
 ```
+
+## Conformance
+
+- Symbolic differentiation, polynomial ring, and expression simplification laws proved in `src/laws` (`moon prove src/laws`) and cross-checked against `sympy` (`scripts/verify_sym_ref.py`).
