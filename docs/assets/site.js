@@ -1,6 +1,6 @@
 /* Site entry: language, lighting, paper guards, home widgets, guide rail and boot. */
 
-import { store, I18N, t, getLang, setLang, loadEngine, envelope, esc, prettyNumber } from "./shared.js";
+import { store, I18N, t, getLang, setLang, loadEngine, engineFailed, envelope, esc, prettyNumber } from "./shared.js";
 import { initPlayground } from "./desk.js";
 
 const root = document.documentElement;
