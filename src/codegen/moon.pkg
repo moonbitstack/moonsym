@@ -8,3 +8,7 @@ import {
   "moonbitstack/moonir/obj",
   "moonbitstack/moonir/wasm",
 }
+
+import {
+  "moonbitlang/core/math",
+} for "test"
