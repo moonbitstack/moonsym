@@ -37,12 +37,12 @@ export function initPlayground() {
     diff: { en: "Differentiate", zh: "求导" },
     integrate: { en: "Integrate", zh: "积分" },
     taylor: { en: "Taylor expansion", zh: "泰勒展开" },
-    equiv: { en: "E-graph equivalence", zh: "E-Graph 等价判定" },
+    equiv: { en: "E-graph equivalence", zh: "e-graph 等价判定" },
     eval: { en: "Evaluate", zh: "数值求值" },
     jacobian: { en: "Sparse Jacobian", zh: "稀疏雅可比" },
     hessian: { en: "Sparse Hessian", zh: "稀疏黑塞" },
     groebner: { en: "Gröbner basis", zh: "Gröbner 基" },
-    cse: { en: "Common subexpressions", zh: "公共子表达式消除" },
+    cse: { en: "Common subexpressions", zh: "CSE 公共子表达式" },
     det: { en: "Symbolic determinant", zh: "符号行列式" },
     ode: { en: "Second-order ODE", zh: "二阶常系数 ODE" },
     codegen: { en: "Integer codegen", zh: "整数代码生成" },
@@ -142,7 +142,7 @@ export function initPlayground() {
     async taylor(M, v) {
       if (!v.expr) throw new Error(t("pg_need_input"));
       if (!Number.isFinite(v.center) || !Number.isInteger(v.order) || v.order < 0) {
-        throw new Error("order must be a non-negative integer and centre a number");
+        throw new Error(t("err_order"));
       }
       const data = envelope(await M.sym_taylor(v.expr, v.variable, v.center, v.order));
       return `<span class="math-line"><span class="lhs">T<sub>${v.order}</sub></span> ${esc(t("pg_taylor_note"))}</span><span class="big-answer">${esc(data.value)}</span>`;
@@ -191,7 +191,7 @@ export function initPlayground() {
     async cse(M, v) {
       if (!v.funcs) throw new Error(t("pg_need_input"));
       const data = envelope(await M.sym_cse(v.funcs));
-      let html = `<p class="quiet">${esc(t("pg_program"))} · ${data.temps} temporaries</p><ol class="list-lines">`;
+      let html = `<p class="quiet">${esc(t("pg_program"))} · ${esc(t("pg_temps"))} ${data.temps}</p><ol class="list-lines">`;
       for (const line of data.lines) {
         html += `<li><span>${esc(line)}</span></li>`;
       }
@@ -206,7 +206,7 @@ export function initPlayground() {
     },
     async ode(M, v) {
       if ([v.a, v.b, v.c, v.y0, v.dy0, v.t].some((x) => !Number.isFinite(x))) {
-        throw new Error("all ODE coefficients must be numbers");
+        throw new Error(t("err_ode"));
       }
       const data = envelope(await M.sym_ode(v.a, v.b, v.c, v.y0, v.dy0, v.t));
       return `<span class="math-line"><span class="lhs">${esc(data.kind)}</span>${esc(data.detail)}</span><span class="big-answer">y(${esc(v.t)}) ≈ ${esc(prettyNumber(data.value))}</span>`;

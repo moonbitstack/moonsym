@@ -1,5 +1,11 @@
 /* Responsive breakpoints and reduced motion. */
 
+@media (max-width: 1120px) {
+  html[lang="zh-CN"] .hero-script {
+    display: none;
+  }
+}
+
 @media (max-width: 980px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
@@ -72,6 +78,12 @@
   }
   .work-sheet {
     padding: 15px 14px 14px;
+    background-image:
+      repeating-linear-gradient(to bottom, transparent 0 35px, var(--rule) 35px 36px),
+      var(--noise);
+  }
+  html[lang="zh-CN"] .lede {
+    max-width: none;
   }
   .control-sheet {
     padding: 17px 14px 14px;
@@ -118,6 +130,21 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+  .sheet::before {
+    inset: 6px;
+  }
+  .hero-title-row {
+    gap: 6px 12px;
+  }
+  html[lang="zh-CN"] .hero-seal {
+    width: 44px;
+    height: 44px;
+    font-size: 0.9rem;
+  }
+  html[lang="zh-CN"] .hero h1::after {
+    height: 7px;
+    margin-top: 4px;
   }
   .tool-panel {
     width: min(260px, calc(100vw - 34px));

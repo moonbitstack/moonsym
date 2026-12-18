@@ -51,6 +51,16 @@
   font-size: 0.92rem;
   line-height: 1.35;
   padding: 4px 0;
+  border-bottom: 1px dotted color-mix(in srgb, var(--rule-strong) 70%, transparent);
+}
+
+.margin-rail li:last-child .rail-link {
+  border-bottom-color: transparent;
+}
+
+.rail-link:hover .rail-no,
+.rail-link.active .rail-no {
+  font-weight: 600;
 }
 
 .rail-link .rail-no {
@@ -75,8 +85,23 @@
 }
 
 .chapter {
-  padding: 6px 0 26px;
+  position: relative;
+  padding: 24px 0 26px;
   scroll-margin-top: 18px;
+}
+
+.guide-intro + .chapter {
+  padding-top: 14px;
+}
+
+.chapter + .chapter::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--rule);
 }
 
 .chapter-head {
@@ -85,6 +110,15 @@
   gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 4px;
+}
+
+.chapter-head::after {
+  content: "";
+  flex: 1 1 48px;
+  min-width: 24px;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(90deg, var(--rule-strong), transparent 94%);
 }
 
 .chapter-no {
@@ -162,11 +196,12 @@
 
 .control-sheet {
   position: relative;
-  padding: 20px 18px 16px;
+  padding: 22px 20px 18px;
   background-color: var(--paper-2);
   background-image: var(--noise);
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
+  box-shadow: var(--plate);
 }
 
 .control-sheet::before {
@@ -191,6 +226,7 @@
 }
 
 .op {
+  position: relative;
   font-family: var(--font-hand);
   font-size: 0.9rem;
   line-height: 1.2;
@@ -198,7 +234,7 @@
   background: transparent;
   border: 1px solid var(--rule);
   border-radius: 2px;
-  padding: 7px 8px 6px;
+  padding: 7px 18px 6px 8px;
   cursor: pointer;
   text-align: left;
   transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
@@ -224,11 +260,23 @@
   box-shadow: inset 0 -2px 0 var(--accent);
 }
 
+.op[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transform: translateY(-50%) rotate(45deg);
+}
+
 .clippings {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 0 0 16px;
+  counter-reset: clip;
 }
 
 .clip {
@@ -243,6 +291,15 @@
   padding: 2px 0;
   cursor: pointer;
   text-align: left;
+  counter-increment: clip;
+}
+
+.clip::before {
+  content: counter(clip) ".";
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-faint);
+  margin-right: 3px;
 }
 
 .clip:hover {
@@ -306,19 +363,40 @@
 
 .result-sheet {
   position: relative;
-  min-height: 360px;
-  padding: 18px 18px 16px;
+  min-height: 380px;
+  padding: 22px 20px 18px;
   background-color: var(--paper-2);
   background-image:
     repeating-linear-gradient(to bottom, transparent 0 33px, var(--rule) 33px 34px),
     var(--noise);
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
+  box-shadow: var(--plate);
   overflow: hidden;
 }
 
 .result-sheet::before {
   content: none;
+}
+
+.result-sheet::after {
+  content: "sol.";
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  font-family: var(--font-display);
+  font-size: 4.2rem;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.055;
+  pointer-events: none;
+}
+
+html[lang="zh-CN"] .result-sheet::after {
+  content: "解";
+  font-family: var(--font-zh-script);
+  font-size: 5.6rem;
+  opacity: 0.075;
 }
 
 .result-head {
@@ -330,6 +408,7 @@
   margin-bottom: 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--rule-strong);
+  box-shadow: 0 3px 0 -2px var(--rule);
 }
 
 .result-kicker {
@@ -379,9 +458,9 @@
   font-family: var(--font-mono);
   font-size: 0.98rem;
   color: var(--ink);
-  padding: 10px 12px;
+  padding: 11px 14px;
   margin: 8px 0;
-  border: 1px solid var(--ink-soft);
+  border: 3px double var(--ink-soft);
   border-radius: 0;
   background: color-mix(in srgb, var(--paper-2) 86%, var(--wash));
   white-space: pre-wrap;
@@ -715,11 +794,12 @@
 }
 
 .api-type {
-  margin: 12px 0 16px;
-  padding: 12px 14px 10px;
-  background: transparent;
+  margin: 14px 0 20px;
+  padding: 13px 15px 11px;
+  background: color-mix(in srgb, var(--paper-2) 62%, transparent);
   border: 1px solid var(--rule);
   border-radius: 2px;
+  box-shadow: var(--plate-tight);
   scroll-margin-top: 18px;
 }
 

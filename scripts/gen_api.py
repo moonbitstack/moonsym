@@ -54,6 +54,7 @@ def header(active: str) -> str:
   <a class="brand" href="index.html" aria-label="moonsym home">
     <img src="assets/logo.svg" width="48" height="48" alt="">
     <span class="wordmark">moonsym</span>
+    <span class="brand-sub" data-i18n="brand_sub">symbolic algebra</span>
   </a>
   <nav class="tabs" aria-label="Primary">
 {tabs}
@@ -116,7 +117,7 @@ def page(title: str, description: str, active: str, main: str, extra_scripts: st
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;family=LXGW+WenKai+TC:wght@400;700&amp;family=Ma+Shan+Zheng&amp;family=Zhi+Mang+Xing&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/pages.css">

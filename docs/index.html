@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%20role=%27img%27%20aria-label=%27moonsym%20mark%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27pen%27%20x1=%2710%27%20y1=%2710%27%20x2=%2754%27%20y2=%2754%27%20gradientUnits=%27userSpaceOnUse%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23b84532%27/%3E%3Cstop%20offset=%270.55%27%20stop-color=%27%23a23a2b%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%238c2f24%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27url(%23pen)%27%20stroke-width=%274.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.6%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%271.8%27%20fill=%27%233a332a%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;family=LXGW+WenKai+TC:wght@400;700&amp;family=Ma+Shan+Zheng&amp;family=Zhi+Mang+Xing&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/pages.css">
@@ -23,6 +23,7 @@
   <a class="brand" href="index.html" aria-label="moonsym home">
     <img src="assets/logo.svg" width="48" height="48" alt="">
     <span class="wordmark">moonsym</span>
+    <span class="brand-sub" data-i18n="brand_sub">symbolic algebra</span>
   </a>
   <nav class="tabs" aria-label="Primary">
       <a class="tab" href="index.html" aria-current="page" data-i18n="nav_home">Home</a>
@@ -69,8 +70,12 @@
   <span class="hero-margin note-a" aria-hidden="true">exact rationals<br><svg width="58" height="34" viewBox="0 0 58 34"><path d="M54 5 C 36 8, 21 15, 9 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9 28 l10 -1 M9 28 l2 -9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
   <span class="hero-margin note-b" aria-hidden="true">e-graph saturated<br><svg width="68" height="30" viewBox="0 0 68 30"><path d="M4 8 C 22 9, 42 14, 58 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M58 24 l-10 -1 M58 24 l-2 -9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
   <div class="hero-copy">
+    <span class="hero-script" aria-hidden="true"><span data-i18n="hero_script">exact · symbolic</span></span>
     <p class="eyebrow"><span class="dash"></span><span data-i18n="eyebrow">WORKING SHEET 001 · EXACT SYMBOLIC ALGEBRA</span></p>
-    <h1>moonsym</h1>
+    <div class="hero-title-row">
+      <h1>moonsym</h1>
+      <span class="hero-seal" aria-hidden="true"><span data-i18n="hero_seal">exact</span></span>
+    </div>
     <p class="lede" data-i18n="hero_tagline">A scratchpad that does the algebra.</p>
     <p class="intro"><mark data-i18n="hero_lede">Exact notations, visible steps, and derivations you can run.</mark> <span data-i18n="hero_intro">Keep expressions as a hash-consed DAG, check rewrites by saturating an e-graph, then differentiate, integrate, expand Taylor series, build Gröbner bases and sparse Jacobians before lowering the same tree to integer IR, Wasm and ELF64.</span></p>
     <div class="actions">
@@ -150,7 +155,7 @@
       <div class="step"><span class="step-rule" data-i18n="work_rule_input">given</span><span class="step-math">f(x, y) = x^3·sin(y) + exp(2·x)</span></div>
       <div class="step"><span class="step-rule" data-i18n="work_rule_diff">differentiate in x</span><span class="step-math">∂f/∂x <span class="arr">→</span> ((3 * (x^2) * sin(y)) + (exp((2 * x)) * 2))</span></div>
       <div class="step"><span class="step-rule" data-i18n="work_rule_eval">plug in numbers</span><span class="step-math">at (x, y) = (1, 0.5) <span class="arr">→</span> 16.21638881367391</span></div>
-      <div class="step"><span class="step-rule">∫ (3x² + cos x) dx</span><span class="step-math">((3 * (1/3) * (x^3)) + sin(x)) &nbsp;<span class="arr">→</span>&nbsp; area on [0, 1] = 1.8414709848078965</span></div>
+      <div class="step"><span class="step-rule">∫ dx</span><span class="step-math">((3 * (1/3) * (x^3)) + sin(x)) &nbsp;<span class="arr">→</span>&nbsp; area on [0, 1] = 1.8414709848078965</span></div>
       <div class="step"><span class="step-rule" data-i18n="work_rule_taylor">Taylor, degree 4</span><span class="step-math">exp(x) at 0 <span class="arr">→</span> 1 + x + x²/2 + x³/6 + x⁴/24; at 0.5 = 1.6484375</span></div>
       <div class="result-box">∂f/∂x = (3·x²·sin(y)) + 2·e<sup>2x</sup><svg class="tick" viewBox="0 0 36 36" aria-hidden="true"><path d="M5 20 C 10 22, 13 26, 15 30 C 19 19, 25 10, 32 4" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>

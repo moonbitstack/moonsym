@@ -4,47 +4,59 @@
 
 :root {
   color-scheme: light;
-  --font-display: "Caveat", "Segoe Script", cursive;
-  --font-hand: "Kalam", "Segoe Print", cursive;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
-  --desk: #c3bba9;
-  --paper: #f6f0e1;
-  --paper-2: #fbf7ec;
-  --paper-3: #efe7d4;
-  --ink: #29251f;
-  --ink-soft: #544d41;
-  --ink-faint: #8a8170;
-  --accent: #a33a2b;
-  --on-accent: #fbf6ea;
-  --accent-2: #2c4c68;
-  --wash: rgba(202, 184, 143, 0.28);
+  --font-display: "Caveat", "Ma Shan Zheng", "STXingkai", "Segoe Script", cursive;
+  --font-hand: "Kalam", "LXGW WenKai TC", "KaiTi", "Segoe Print", cursive;
+  --font-zh: "LXGW WenKai TC", "KaiTi", "STKaiti", serif;
+  --font-zh-brush: "Ma Shan Zheng", "STXingkai", "KaiTi", serif;
+  --font-zh-script: "Zhi Mang Xing", "Ma Shan Zheng", "STXingkai", cursive;
+  --font-mono: "IBM Plex Mono", "LXGW WenKai TC", ui-monospace, "Cascadia Mono", monospace;
+  --desk: #c6bda9;
+  --paper: #f7f1e2;
+  --paper-2: #fcf8ee;
+  --paper-3: #efe6d1;
+  --ink: #26221b;
+  --ink-soft: #514a3e;
+  --ink-faint: #8b8170;
+  --accent: #a1372a;
+  --on-accent: #fcf7ea;
+  --accent-2: #2b4a66;
+  --gold: #b08a45;
+  --seal-bg: #a1372a;
+  --seal-ink: #fcf7ea;
+  --wash: rgba(198, 179, 138, 0.3);
   --rule: rgba(73, 86, 104, 0.16);
-  --rule-strong: rgba(73, 86, 104, 0.3);
-  --margin-rule: rgba(163, 58, 43, 0.32);
+  --rule-strong: rgba(73, 86, 104, 0.32);
+  --margin-rule: rgba(161, 55, 42, 0.34);
   --edge: #d7cbb3;
-  --shadow: rgba(56, 43, 24, 0.26);
+  --shadow: rgba(56, 43, 24, 0.28);
+  --plate: 0 0 0 4px var(--paper), 0 0 0 5px var(--rule-strong), 0 18px 30px -24px var(--shadow);
+  --plate-tight: 0 0 0 3px var(--paper), 0 0 0 4px var(--rule-strong);
+  --brush-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8.4 C 44 4 92 3.2 138 5.4 C 174 7.2 208 6.2 237 3.2 C 210 8.2 172 10.2 136 9.2 C 90 8 46 8.8 3 10.8 Z' fill='%23000'/%3E%3C/svg%3E");
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.4 1.6 C3.6 3.7 5 5.2 6 6.4 C7.2 5.1 8.8 3.5 10.6 1.7' fill='none' stroke='%23544d41' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --desk: #121915;
-  --paper: #1f2a25;
-  --paper-2: #24312b;
-  --paper-3: #1b2621;
-  --ink: #ece5d3;
-  --ink-soft: #c5bdab;
-  --ink-faint: #929b8e;
-  --accent: #e1907a;
-  --on-accent: #1a231e;
-  --accent-2: #9ebbd3;
+  --desk: #101813;
+  --paper: #1e2a24;
+  --paper-2: #24322b;
+  --paper-3: #1a251f;
+  --ink: #efe8d5;
+  --ink-soft: #c8c0ad;
+  --ink-faint: #96a095;
+  --accent: #e59a82;
+  --on-accent: #18211c;
+  --accent-2: #a3c3d8;
+  --gold: #d2ad6c;
+  --seal-bg: #b64836;
+  --seal-ink: #fbf3e2;
   --wash: rgba(236, 229, 211, 0.08);
   --rule: rgba(236, 229, 211, 0.13);
   --rule-strong: rgba(236, 229, 211, 0.25);
-  --margin-rule: rgba(225, 144, 122, 0.32);
+  --margin-rule: rgba(229, 154, 130, 0.34);
   --edge: #35463d;
-  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow: rgba(0, 0, 0, 0.52);
   --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.4 1.6 C3.6 3.7 5 5.2 6 6.4 C7.2 5.1 8.8 3.5 10.6 1.7' fill='none' stroke='%23c5bdab' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
@@ -236,6 +248,14 @@ a {
     0 22px 34px -22px var(--shadow);
 }
 
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--rule);
+  pointer-events: none;
+}
+
 .sketch-rule {
   height: 1px;
   margin: clamp(18px, 3vw, 30px) 0 0;
@@ -287,6 +307,26 @@ a {
   line-height: 0.9;
   letter-spacing: 0.005em;
   padding-bottom: 2px;
+}
+
+.brand-sub {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  padding: 2px 5px 1px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  border-radius: 2px;
+  transform: translateY(1px);
+  white-space: nowrap;
+}
+
+html[lang="zh-CN"] .brand-sub {
+  font-family: var(--font-zh-brush);
+  font-size: 0.96rem;
+  letter-spacing: 0.12em;
+  padding: 2px 5px 1px 7px;
 }
 
 .tabs {
@@ -542,6 +582,15 @@ mark {
   margin: 0 0 4px;
 }
 
+.sec-head::after {
+  content: "";
+  flex: 1 1 48px;
+  min-width: 24px;
+  height: 1px;
+  align-self: center;
+  background: linear-gradient(90deg, var(--rule-strong), transparent 94%);
+}
+
 .sec-no {
   font-family: var(--font-display);
   font-weight: 500;
@@ -588,6 +637,7 @@ h2.sec-title {
   background-image: var(--noise);
   border: 1px solid var(--rule-strong);
   border-radius: 2px;
+  box-shadow: var(--plate-tight);
   overflow: hidden;
 }
 
@@ -640,6 +690,144 @@ pre.out {
   text-transform: uppercase;
   color: var(--ink-faint);
   margin: 2px 0 0;
+}
+
+/* ---------- chinese manuscript typography ---------- */
+
+html[lang="zh-CN"] body {
+  font-size: 1.04rem;
+  line-height: 1.92;
+  letter-spacing: 0.012em;
+}
+
+html[lang="zh-CN"] .tab,
+html[lang="zh-CN"] .chip,
+html[lang="zh-CN"] .btn {
+  letter-spacing: 0.04em;
+}
+
+html[lang="zh-CN"] .eyebrow {
+  font-family: var(--font-zh);
+  font-size: 0.82rem;
+  letter-spacing: 0.07em;
+  text-transform: none;
+}
+
+html[lang="zh-CN"] .card-kicker,
+html[lang="zh-CN"] .out-tag,
+html[lang="zh-CN"] .result-kicker,
+html[lang="zh-CN"] .margin-rail .rail-title,
+html[lang="zh-CN"] .api-rail .rail-title,
+html[lang="zh-CN"] .api-group-title {
+  font-family: var(--font-zh);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+html[lang="zh-CN"] h2.sec-title {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.3vw, 2.3rem);
+  line-height: 1.28;
+  letter-spacing: 0.05em;
+}
+
+html[lang="zh-CN"] .chapter h2 {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 3.1vw, 2.1rem);
+  line-height: 1.32;
+  letter-spacing: 0.05em;
+}
+
+html[lang="zh-CN"] .intro,
+html[lang="zh-CN"] .sec-sub,
+html[lang="zh-CN"] .chapter p,
+html[lang="zh-CN"] .slip p,
+html[lang="zh-CN"] .api-desc {
+  line-height: 1.95;
+}
+
+html[lang="zh-CN"] .note-sheet {
+  font-family: var(--font-zh);
+  font-size: 0.97rem;
+  line-height: 1.9;
+}
+
+html[lang="zh-CN"] .guide-note {
+  font-family: var(--font-zh);
+  font-size: 0.97rem;
+  line-height: 1.85;
+}
+
+html[lang="zh-CN"] .step-rule {
+  font-family: var(--font-zh);
+  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+html[lang="zh-CN"] .result-body .math-line .lhs {
+  font-weight: 400;
+}
+
+html[lang="zh-CN"] .error-stamp,
+html[lang="zh-CN"] .verdict {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+html[lang="zh-CN"] .control-label {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  font-size: 1.3rem;
+  letter-spacing: 0.06em;
+}
+
+html[lang="zh-CN"] .op {
+  font-family: var(--font-zh);
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+html[lang="zh-CN"] .field > span {
+  font-family: var(--font-zh);
+  font-size: 0.92rem;
+}
+
+html[lang="zh-CN"] .clip {
+  font-family: var(--font-zh);
+  font-size: 0.86rem;
+}
+
+html[lang="zh-CN"] .result-title {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  font-size: 1.65rem;
+  letter-spacing: 0.06em;
+}
+
+html[lang="zh-CN"] .result-body .quiet,
+html[lang="zh-CN"] .desk-hint,
+html[lang="zh-CN"] .field > span em {
+  font-family: var(--font-zh);
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+
+html[lang="zh-CN"] .foot-note {
+  font-family: var(--font-zh);
+  font-size: 0.86rem;
+}
+
+html[lang="zh-CN"] .desk-head h1 {
+  font-family: var(--font-zh-brush);
+  font-weight: 400;
+  font-size: clamp(2.7rem, 5.8vw, 4rem);
+  line-height: 1.14;
+  letter-spacing: 0.08em;
 }
 
 /* ---------- colophon ---------- */

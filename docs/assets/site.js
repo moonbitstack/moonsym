@@ -92,8 +92,8 @@ function applyTheme() {
     const hour = hourInZone(zone);
     const period = hour >= 7 && hour < 19 ? "day" : "night";
     state.textContent = mode === "scheduled"
-      ? (getLang() === "zh" ? `定时模式 · ${zone} 当前 ${String(hour).padStart(2, "0")}:00（${period === "day" ? "白天草纸" : "夜间石板"}）` : `Scheduled · ${zone} is at ${String(hour).padStart(2, "0")}:00 (${period === "day" ? "paper by day" : "slate by night"})`)
-      : (getLang() === "zh" ? `当前纸面：${dark ? "石板" : "草纸"}` : `Current sheet: ${dark ? "slate" : "paper"}`);
+      ? (getLang() === "zh" ? `定时 · ${zone} 现在是 ${String(hour).padStart(2, "0")}:00，用${period === "day" ? "草纸" : "石板"}` : `Scheduled · ${zone} is at ${String(hour).padStart(2, "0")}:00 (${period === "day" ? "paper by day" : "slate by night"})`)
+      : (getLang() === "zh" ? `现在用${dark ? "石板" : "草纸"}` : `Current sheet: ${dark ? "slate" : "paper"}`);
   }
 }
 
@@ -235,7 +235,7 @@ function initHero() {
       if (status) {
         const ms = Math.max(1, Math.round(performance.now() - started));
         status.dataset.engineState = "ready";
-        status.textContent = getLang() === "zh" ? `由同一内核在浏览器现算 · ${ms} ms` : `computed live in your browser by the same kernel · ${ms} ms`;
+        status.textContent = getLang() === "zh" ? `同一内核在浏览器里算完 · ${ms} ms` : `computed live in your browser by the same kernel · ${ms} ms`;
       }
     } catch (err) {
       if (op !== active) return;
