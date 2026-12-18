@@ -1,4 +1,5 @@
 ///|
+/// Dense row-major matrix of symbolic expressions.
 #derive(Eq, Debug)
 pub struct SymMat {
   rows : Int32
@@ -7,6 +8,7 @@ pub struct SymMat {
 }
 
 ///|
+/// Creates a `rows` by `cols` matrix from row-major `data`.
 pub fn SymMat::new(
   rows : Int32,
   cols : Int32,
@@ -16,11 +18,16 @@ pub fn SymMat::new(
 }
 
 ///|
+/// Returns the entry at row `r` and column `c`.
 pub fn SymMat::at(self : SymMat, r : Int32, c : Int32) -> @expr.ExprId {
   self.data[r * self.cols + c]
 }
 
 ///|
+/// Computes the determinant of a square matrix by cofactor expansion.
+/// 
+/// Returns zero for empty or non-square matrices and expands along the first
+/// row for larger sizes.
 pub fn det(arena : @expr.SymArena, m : SymMat) -> @expr.ExprId {
   let n = m.rows
   if n == 0 || m.cols != n {
@@ -57,6 +64,9 @@ pub fn det(arena : @expr.SymArena, m : SymMat) -> @expr.ExprId {
 }
 
 ///|
+/// Computes `det(lambda*I - m)`.
+/// 
+/// `lambda_var` is the name given to the eigenvalue variable in the result.
 pub fn char_poly(
   arena : @expr.SymArena,
   m : SymMat,

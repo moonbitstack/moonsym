@@ -1,4 +1,5 @@
 ///|
+/// One nonzero entry of a sparse matrix together with its symbolic value.
 #derive(Eq, Debug)
 pub struct SparseEntry {
   row : Int32
@@ -7,6 +8,10 @@ pub struct SparseEntry {
 }
 
 ///|
+/// Output of common-subexpression elimination.
+/// 
+/// `temps` lists the unique DAG nodes in dependency order and `outputs` keeps
+/// the requested root expressions.
 #derive(Eq, Debug)
 pub struct CseProgram {
   temps : Array[(@expr.ExprId, @expr.ExprNode)]
@@ -14,6 +19,10 @@ pub struct CseProgram {
 }
 
 ///|
+/// Extracts a common-subexpression program for `roots`.
+/// 
+/// Every reachable node is emitted once in post-order, so shared
+/// subexpressions appear as a single temporary.
 pub fn cse(arena : @expr.SymArena, roots : Array[@expr.ExprId]) -> CseProgram {
   let temps : Array[(@expr.ExprId, @expr.ExprNode)] = []
   let seen : Map[@expr.ExprId, Bool] = Map([])
@@ -40,6 +49,10 @@ pub fn cse(arena : @expr.SymArena, roots : Array[@expr.ExprId]) -> CseProgram {
 }
 
 ///|
+/// Builds the sparse Jacobian of `funcs` with respect to `vars`.
+/// 
+/// Row `r` corresponds to `funcs[r]`, column `c` to `vars[c]`; entries whose
+/// partial derivative is zero are omitted.
 pub fn sparse_jacobian(
   arena : @expr.SymArena,
   funcs : Array[@expr.ExprId],
@@ -58,6 +71,10 @@ pub fn sparse_jacobian(
 }
 
 ///|
+/// Builds the upper-triangular sparse Hessian of `f` with respect to `vars`.
+/// 
+/// Only entries on or above the diagonal with a nonzero second derivative
+/// are returned.
 pub fn sparse_hessian(
   arena : @expr.SymArena,
   f : @expr.ExprId,
@@ -147,6 +164,9 @@ pub fn lower_i32_to_ir(
 }
 
 ///|
+/// Lowers `id` to a WebAssembly binary.
+/// 
+/// Builds the `Int32` IR with optimization enabled and emits Wasm bytes.
 pub fn lower_i32_to_wasm(
   arena : @expr.SymArena,
   id : @expr.ExprId,

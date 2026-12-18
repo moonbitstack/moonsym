@@ -1,4 +1,8 @@
 ///|
+/// Differentiates `id` with respect to the variable `v`.
+/// 
+/// Applies the sum, product, power, trigonometric, exponential and logarithm
+/// rules and returns a simplified expression tree.
 pub fn diff(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -51,6 +55,11 @@ pub fn diff(
 }
 
 ///|
+/// Computes an antiderivative of `id` with respect to `v`.
+/// 
+/// Covers constants, single symbols, sums, constant multiples and the basic
+/// power, trigonometric, exponential and logarithm patterns. Returns `None`
+/// when no rule applies.
 pub fn integrate(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -135,6 +144,10 @@ pub fn integrate(
 }
 
 ///|
+/// Expands `id` into a Taylor polynomial of degree `order` around `x0`.
+/// 
+/// Coefficients are exact rationals: integers are kept as is and other values
+/// are rounded to six decimal places before dividing by `k!`.
 pub fn taylor(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -172,6 +185,10 @@ pub fn taylor(
 }
 
 ///|
+/// Runs `smt2_script` through `moonsmt` and reports whether any line of the
+/// solver output is `sat`.
+/// 
+/// Returns `false` when the solver rejects the script.
 pub fn check_assumption_sat(smt2_script : String) -> Bool {
   let lines = @moonsmt.solve_smt2(smt2_script[:]) catch { _ => return false }
   for line in lines {

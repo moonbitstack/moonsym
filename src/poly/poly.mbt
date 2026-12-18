@@ -1,4 +1,8 @@
 ///|
+/// A single monomial with an exact rational coefficient.
+/// 
+/// `powers` maps variable names to positive exponents; absent variables have
+/// exponent zero.
 #derive(Eq, Debug)
 pub struct Term {
   num : Int64
@@ -7,6 +11,9 @@ pub struct Term {
 }
 
 ///|
+/// A multivariate polynomial stored as a normalized list of terms.
+/// 
+/// Terms are merged by monomial and sorted by descending monomial key.
 #derive(Eq, Debug)
 pub struct Poly {
   terms : Array[Term]
@@ -55,11 +62,16 @@ fn term_key(powers : Map[String, Int32]) -> String {
 }
 
 ///|
+/// Returns the zero polynomial.
 pub fn Poly::zero() -> Poly {
   { terms: [], }
 }
 
 ///|
+/// Normalizes `raw` into a polynomial.
+/// 
+/// Zero terms are dropped, like monomials are combined with rational
+/// arithmetic, and the result is sorted deterministically.
 pub fn Poly::from_terms(raw : Array[Term]) -> Poly {
   let merged : Map[String, Term] = Map([])
   for t in raw {
@@ -98,6 +110,7 @@ pub fn Poly::from_terms(raw : Array[Term]) -> Poly {
 }
 
 ///|
+/// Returns the constant polynomial `n`.
 pub fn Poly::const_int(n : Int64) -> Poly {
   if n == 0L {
     Poly::zero()
@@ -107,11 +120,13 @@ pub fn Poly::const_int(n : Int64) -> Poly {
 }
 
 ///|
+/// Returns the single-variable polynomial `name`.
 pub fn Poly::var_sym(name : String) -> Poly {
   Poly::from_terms([{ num: 1L, den: 1L, powers: Map([(name, 1)]), }])
 }
 
 ///|
+/// Adds two polynomials.
 pub fn Poly::add(self : Poly, other : Poly) -> Poly {
   let all : Array[Term] = []
   for t in self.terms {
@@ -124,6 +139,7 @@ pub fn Poly::add(self : Poly, other : Poly) -> Poly {
 }
 
 ///|
+/// Subtracts `other` from `self`.
 pub fn Poly::sub(self : Poly, other : Poly) -> Poly {
   let all : Array[Term] = []
   for t in self.terms {
@@ -136,6 +152,7 @@ pub fn Poly::sub(self : Poly, other : Poly) -> Poly {
 }
 
 ///|
+/// Multiplies two polynomials, adding exponents of like variables.
 pub fn Poly::mul(self : Poly, other : Poly) -> Poly {
   let out : Array[Term] = []
   for a in self.terms {
@@ -154,6 +171,7 @@ pub fn Poly::mul(self : Poly, other : Poly) -> Poly {
 }
 
 ///|
+/// Returns `true` when the polynomial has no terms.
 pub fn Poly::is_zero(self : Poly) -> Bool {
   self.terms.length() == 0
 }
@@ -212,6 +230,11 @@ fn divides(a : Term, b : Term) -> Map[String, Int32]? {
 }
 
 ///|
+/// Computes the remainder of `self` upon multivariate division by `divisors`
+/// using lexicographic order over `vars`.
+/// 
+/// The leading term of the remainder is removed step by step until no divisor
+/// leading term divides it.
 pub fn Poly::reduce(
   self : Poly,
   divisors : Array[Poly],
@@ -276,6 +299,10 @@ fn make_monic(p : Poly, vars : Array[String]) -> Poly {
 }
 
 ///|
+/// Computes a monic Gröbner basis of `gens` with Buchberger's algorithm.
+/// 
+/// Uses lexicographic order over `vars`; the basis is capped at 16 elements
+/// to keep interactive calls bounded.
 pub fn groebner_buchberger(
   gens : Array[Poly],
   vars : Array[String],

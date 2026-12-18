@@ -1,10 +1,19 @@
 ///|
+/// Identifier of a node interned in a `SymArena`.
+/// 
+/// Equal nodes always receive the same id, so `ExprId` can be compared and
+/// hashed directly.
 #derive(Eq, Compare, Hash, Debug)
 pub(all) struct ExprId {
   id : Int32
 }
 
 ///|
+/// One node of a symbolic expression DAG.
+/// 
+/// `Rat` stores exact normalized rationals, `Add` and `Mul` store flattened
+/// operand lists, `Pow` stores an integer exponent, and the remaining
+/// constructors are unary elementary functions.
 #derive(Eq, Debug)
 pub(all) enum ExprNode {
   Rat(Int64, Int64)
@@ -19,11 +28,16 @@ pub(all) enum ExprNode {
 }
 
 ///|
+/// Hash-consing arena that owns every expression node created through it.
+/// 
+/// All operations take `self : SymArena` by value and share the underlying
+/// node array, so ids created in one builder call remain valid in later ones.
 pub struct SymArena {
   nodes : Array[ExprNode]
 }
 
 ///|
+/// Creates an empty arena.
 pub fn SymArena::new() -> SymArena {
   { nodes: [], }
 }
@@ -55,6 +69,9 @@ fn norm_rat(n : Int64, d : Int64) -> (Int64, Int64) {
 }
 
 ///|
+/// Interns `node` and returns its id.
+/// 
+/// Returns an existing id when an equal node is already present.
 pub fn SymArena::intern(self : SymArena, node : ExprNode) -> ExprId {
   for i = 0; i < self.nodes.length(); i = i + 1 {
     if self.nodes[i] == node {
@@ -67,27 +84,34 @@ pub fn SymArena::intern(self : SymArena, node : ExprNode) -> ExprId {
 }
 
 ///|
+/// Returns the node stored at `id`.
 pub fn SymArena::node(self : SymArena, id : ExprId) -> ExprNode {
   self.nodes[id.id]
 }
 
 ///|
+/// Returns the integer constant `n`.
 pub fn SymArena::int(self : SymArena, n : Int64) -> ExprId {
   self.intern(ExprNode::Rat(n, 1L))
 }
 
 ///|
+/// Returns the rational `n / d` in lowest terms with a positive denominator.
+/// 
+/// A zero denominator yields `0/1`.
 pub fn SymArena::rat(self : SymArena, n : Int64, d : Int64) -> ExprId {
   let (nn, dd) = norm_rat(n, d)
   self.intern(ExprNode::Rat(nn, dd))
 }
 
 ///|
+/// Returns the symbol named `name`.
 pub fn SymArena::sym(self : SymArena, name : String) -> ExprId {
   self.intern(ExprNode::Sym(name))
 }
 
 ///|
+/// Returns `true` when `id` is the rational zero.
 pub fn SymArena::is_zero(self : SymArena, id : ExprId) -> Bool {
   match self.node(id) {
     Rat(0L, _) => true
@@ -96,6 +120,7 @@ pub fn SymArena::is_zero(self : SymArena, id : ExprId) -> Bool {
 }
 
 ///|
+/// Returns `true` when `id` is the rational one.
 pub fn SymArena::is_one(self : SymArena, id : ExprId) -> Bool {
   match self.node(id) {
     Rat(n, d) => n == d && d != 0L
@@ -104,6 +129,9 @@ pub fn SymArena::is_one(self : SymArena, id : ExprId) -> Bool {
 }
 
 ///|
+/// Builds the sum `a + b`.
+/// 
+/// Folds nested sums, drops zeros and folds rational constants eagerly.
 pub fn SymArena::add(self : SymArena, a : ExprId, b : ExprId) -> ExprId {
   if self.is_zero(a) {
     return b
@@ -134,12 +162,16 @@ pub fn SymArena::add(self : SymArena, a : ExprId, b : ExprId) -> ExprId {
 }
 
 ///|
+/// Builds the difference `a - b` as `a + (-1) * b`.
 pub fn SymArena::sub(self : SymArena, a : ExprId, b : ExprId) -> ExprId {
   let neg_b = self.mul(self.int(-1L), b)
   self.add(a, neg_b)
 }
 
 ///|
+/// Builds the product `a * b`.
+/// 
+/// Folds nested products, drops ones, absorbs zero and multiplies rationals.
 pub fn SymArena::mul(self : SymArena, a : ExprId, b : ExprId) -> ExprId {
   if self.is_zero(a) || self.is_zero(b) {
     return self.int(0L)
@@ -173,6 +205,10 @@ pub fn SymArena::mul(self : SymArena, a : ExprId, b : ExprId) -> ExprId {
 }
 
 ///|
+/// Builds `base ^ exp`.
+/// 
+/// Powers with exponent `0` become one, exponent `1` returns `base`, and
+/// rational bases are raised exactly for positive exponents.
 pub fn SymArena::pow(self : SymArena, base : ExprId, exp : Int32) -> ExprId {
   if exp == 0 {
     return self.int(1L)
@@ -203,16 +239,19 @@ pub fn SymArena::pow(self : SymArena, base : ExprId, exp : Int32) -> ExprId {
 }
 
 ///|
+/// Builds `sin(a)`.
 pub fn SymArena::sin(self : SymArena, a : ExprId) -> ExprId {
   self.intern(ExprNode::Sin(a))
 }
 
 ///|
+/// Builds `cos(a)`.
 pub fn SymArena::cos(self : SymArena, a : ExprId) -> ExprId {
   self.intern(ExprNode::Cos(a))
 }
 
 ///|
+/// Builds `exp(a)`; `exp(0)` folds to one.
 pub fn SymArena::exp(self : SymArena, a : ExprId) -> ExprId {
   if self.is_zero(a) {
     return self.int(1L)
@@ -221,6 +260,7 @@ pub fn SymArena::exp(self : SymArena, a : ExprId) -> ExprId {
 }
 
 ///|
+/// Builds `ln(a)`; `ln(1)` folds to zero.
 pub fn SymArena::ln(self : SymArena, a : ExprId) -> ExprId {
   if self.is_one(a) {
     return self.int(0L)
@@ -229,6 +269,10 @@ pub fn SymArena::ln(self : SymArena, a : ExprId) -> ExprId {
 }
 
 ///|
+/// Evaluates `id` under `env`.
+/// 
+/// Symbols missing from `env` evaluate to `0.0`; rationals and functions use
+/// `Double` arithmetic.
 pub fn SymArena::eval(
   self : SymArena,
   id : ExprId,
@@ -260,6 +304,7 @@ pub fn SymArena::eval(
 }
 
 ///|
+/// Renders `id` as a fully parenthesized infix string.
 pub fn SymArena::to_infix(self : SymArena, id : ExprId) -> String {
   match self.node(id) {
     Rat(n, d) => if d == 1L { "\{n}" } else { "(\{n}/\{d})" }
@@ -321,6 +366,11 @@ fn add_to_egraph(
 }
 
 ///|
+/// Decides whether `a` and `b` are equal under the e-graph rewrite rules.
+/// 
+/// The arena is lowered to a `moonstl/egraph` e-graph and saturated with the
+/// `add-zero`, `mul-one` and `mul-zero` rules. The check gives up and returns
+/// `false` if saturation exceeds its node or iteration budget.
 pub fn SymArena::simplify_egraph_equiv(
   self : SymArena,
   a : ExprId,
