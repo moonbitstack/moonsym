@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivation Desk — moonsym</title>
+<meta name="description" content="Interactive symbolic algebra desk: differentiate, integrate, expand Taylor series, test e-graph equivalence, compute Gröbner bases, sparse Jacobians and Hessians, symbolic determinants, ODEs, and integer Wasm/ELF64 lowering live in the browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27%23cf4a34%27%20stroke-width=%276.4%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.7%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%272.5%27%20fill=%27%232f2b26%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Patrick+Hand&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip_link">Skip to content</a>
+<div class="desk">
+<div class="sheet">
+<header class="masthead">
+  <a class="brand" href="index.html" aria-label="moonsym home">
+    <img src="assets/logo.svg" width="48" height="48" alt="">
+    <span class="wordmark">moonsym</span>
+  </a>
+  <nav class="tabs" aria-label="Primary">
+      <a class="tab" href="index.html" data-i18n="nav_home">Home</a>
+      <a class="tab" href="guide.html" data-i18n="nav_guide">Guide</a>
+      <a class="tab" href="playground.html" aria-current="page" data-i18n="nav_desk">Derivation Desk</a>
+      <a class="tab" href="api.html" data-i18n="nav_api">API</a>
+  </nav>
+  <div class="tools">
+    <details class="toolbox">
+      <summary class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c.5 0 .9.3.9.8v1.9a.9.9 0 0 1-1.8 0V4c0-.5.4-.8.9-.8Zm0 15.1c.5 0 .9.3.9.8v1.1a.9.9 0 0 1-1.8 0V19c0-.5.4-.7.9-.7ZM3.4 11.3h1.8a.9.9 0 0 1 0 1.8H3.4a.9.9 0 0 1 0-1.8Zm15.4 0h1.8a.9.9 0 0 1 0 1.8h-1.8a.9.9 0 0 1 0-1.8ZM6.3 5.1l1.3 1.3a.9.9 0 0 1-1.3 1.3L5 6.4a.9.9 0 0 1 1.3-1.3Zm10.1 10.1 1.3 1.3a.9.9 0 0 1-1.3 1.3l-1.3-1.3a.9.9 0 0 1 1.3-1.3Zm1.3-10.1a.9.9 0 0 1 1.3 1.3l-1.3 1.3a.9.9 0 0 1-1.3-1.3l1.3-1.3ZM6.3 15.2a.9.9 0 0 1 1.3 1.3L6.3 17.8a.9.9 0 0 1-1.3-1.3l1.3-1.3ZM12 7.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Z" fill="currentColor"/></svg><span data-i18n="tools_lighting">Lighting</span></summary>
+      <div class="tool-panel">
+        <label><span data-i18n="theme_label">Paper mode</span>
+          <select id="theme-select" aria-label="Paper mode">
+            <option value="system" data-i18n="theme_system">Follow system</option>
+            <option value="light" data-i18n="theme_paper">Scratch paper (light)</option>
+            <option value="dark" data-i18n="theme_slate">Slate (dark)</option>
+            <option value="scheduled" data-i18n="theme_scheduled">Scheduled 07:00–19:00</option>
+          </select>
+        </label>
+        <label><span data-i18n="tz_label">IANA time zone</span>
+          <input id="tz-input" type="text" list="tz-list" autocomplete="off" spellcheck="false" data-i18n-placeholder="tz_placeholder" placeholder="e.g. Asia/Shanghai">
+        </label>
+        <datalist id="tz-list">
+          <option value="UTC"></option>
+          <option value="Asia/Shanghai"></option>
+          <option value="Asia/Tokyo"></option>
+          <option value="Asia/Singapore"></option>
+          <option value="Europe/London"></option>
+          <option value="Europe/Berlin"></option>
+          <option value="America/New_York"></option>
+          <option value="America/Los_Angeles"></option>
+          <option value="Australia/Sydney"></option>
+        </datalist>
+        <p class="note" data-i18n="lighting_note">Two hand-written modes: cream scratch paper and chalk on slate. Scheduled uses paper during your local daytime.</p>
+        <p class="note" id="lighting-state"></p>
+      </div>
+    </details>
+    <button class="chip" id="lang-toggle" type="button">ZH</button>
+    <a class="chip" href="https://github.com/moonbitstack/moonsym" aria-label="moonsym on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6c-5.3 0-9.6 4.3-9.6 9.6 0 4.3 2.8 7.9 6.6 9.2.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-1.9 1-2.6-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.5 1 2.6 0 3.7-2.3 4.6-4.5 4.8.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5a9.6 9.6 0 0 0 6.6-9.2c0-5.3-4.3-9.6-9.6-9.6Z" fill="currentColor"/></svg><span data-i18n="nav_github">GitHub</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="section desk-head">
+  <p class="eyebrow"><span class="dash"></span><span data-i18n="pg_kicker">WORKING SHEET 002 · THE INTERACTIVE DESK</span></p>
+  <h1 style="font-family: var(--font-display); font-weight: 700; font-size: clamp(2.9rem, 6.4vw, 4.5rem); line-height: 0.92; margin: 4px 0 6px;" data-i18n="pg_title">The derivation desk</h1>
+  <p class="sec-sub" data-i18n="pg_lede">Write an expression, pick a pencil. Every answer is computed by the MoonBit engine compiled for this page.</p>
+</section>
+
+<div class="desk-work">
+  <form class="control-sheet" id="desk-form" autocomplete="off">
+    <span class="control-label" data-i18n="pg_tools">Pick a pencil</span>
+    <div class="ops" role="group" aria-label="Operations">
+      <button class="op" type="button" data-op="diff" aria-pressed="true"><span class="op-glyph">∂</span><span data-i18n="op_diff">Differentiate</span></button>
+      <button class="op" type="button" data-op="integrate" aria-pressed="false"><span class="op-glyph">∫</span><span data-i18n="op_integrate">Integrate</span></button>
+      <button class="op" type="button" data-op="taylor" aria-pressed="false"><span class="op-glyph">T</span><span data-i18n="op_taylor">Taylor expansion</span></button>
+      <button class="op" type="button" data-op="equiv" aria-pressed="false"><span class="op-glyph">≡</span><span data-i18n="op_equiv">Equivalence</span></button>
+      <button class="op" type="button" data-op="eval" aria-pressed="false"><span class="op-glyph">f(x)</span><span data-i18n="op_eval">Evaluate</span></button>
+      <button class="op" type="button" data-op="jacobian" aria-pressed="false"><span class="op-glyph">J</span><span data-i18n="op_jacobian">Jacobian</span></button>
+      <button class="op" type="button" data-op="hessian" aria-pressed="false"><span class="op-glyph">H</span><span data-i18n="op_hessian">Hessian</span></button>
+      <button class="op" type="button" data-op="groebner" aria-pressed="false"><span class="op-glyph">G</span><span data-i18n="op_groebner">Gröbner basis</span></button>
+      <button class="op" type="button" data-op="cse" aria-pressed="false"><span class="op-glyph">CSE</span><span data-i18n="op_cse">Program</span></button>
+      <button class="op" type="button" data-op="det" aria-pressed="false"><span class="op-glyph">det</span><span data-i18n="op_det">Determinant</span></button>
+      <button class="op" type="button" data-op="ode" aria-pressed="false"><span class="op-glyph">y″</span><span data-i18n="op_ode">Second-order</span></button>
+      <button class="op" type="button" data-op="codegen" aria-pressed="false"><span class="op-glyph">VM</span><span data-i18n="op_codegen">Codegen</span></button>
+    </div>
+
+    <span class="control-label" style="font-size: 1.18rem;" data-i18n="pg_clippings">Clippings pinned to the corner</span>
+    <div class="clippings">
+      <button class="clip" type="button" data-sample="diff-power">∂ power rule</button>
+      <button class="clip" type="button" data-sample="diff-chain">∂ chain rule</button>
+      <button class="clip" type="button" data-sample="integral">∫ 3x² + cos x</button>
+      <button class="clip" type="button" data-sample="taylor">Taylor eˣ</button>
+      <button class="clip" type="button" data-sample="equiv-yes">x + y·0 ≡ x</button>
+      <button class="clip" type="button" data-sample="equiv-no">sin²x + cos²x ≟ 1</button>
+      <button class="clip" type="button" data-sample="jacobian">Jacobian grid</button>
+      <button class="clip" type="button" data-sample="hessian">Hessian</button>
+      <button class="clip" type="button" data-sample="groebner">Gröbner</button>
+      <button class="clip" type="button" data-sample="cse">CSE</button>
+      <button class="clip" type="button" data-sample="det">det 2×2</button>
+      <button class="clip" type="button" data-sample="charpoly">char poly</button>
+      <button class="clip" type="button" data-sample="ode">ODE y″</button>
+      <button class="clip" type="button" data-sample="codegen">Wasm · ELF64</button>
+      <button class="clip" type="button" data-sample="eval">evaluate f</button>
+    </div>
+
+    <div class="op-pane" id="pane-expr">
+      <label class="field" for="in-expr">
+        <span><span data-i18n="pg_expr">Expression</span> <em data-i18n="pg_expr_hint">supports + - * / ^ ( ), sin cos exp ln</em></span>
+        <input id="in-expr" name="expr" type="text" value="x^3*sin(y)+exp(2*x)" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-var">
+      <label class="field" for="in-var">
+        <span data-i18n="pg_var">Variable to differentiate or integrate in</span>
+        <input id="in-var" name="variable" type="text" value="x" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-taylor">
+      <div class="field-pair">
+        <label class="field" for="in-center">
+          <span data-i18n="pg_center">Expansion centre x0</span>
+          <input id="in-center" name="center" type="text" inputmode="decimal" value="0" autocomplete="off">
+        </label>
+        <label class="field" for="in-order">
+          <span data-i18n="pg_order">Order</span>
+          <input id="in-order" name="order" type="text" inputmode="numeric" value="4" autocomplete="off">
+        </label>
+      </div>
+    </div>
+
+    <div class="op-pane" id="pane-eval">
+      <div class="field-pair">
+        <label class="field" for="in-eval-vars">
+          <span data-i18n="pg_vars">Variables (comma separated)</span>
+          <input id="in-eval-vars" name="vars" type="text" value="x,y" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="field" for="in-eval-values">
+          <span data-i18n="pg_values">Values (comma separated)</span>
+          <input id="in-eval-values" name="values" type="text" value="1,0.5" spellcheck="false" autocomplete="off">
+        </label>
+      </div>
+    </div>
+
+    <div class="op-pane" id="pane-equiv">
+      <label class="field" for="in-expr-a">
+        <span data-i18n="pg_expr_a">Left side A</span>
+        <input id="in-expr-a" name="expr_a" type="text" value="x + y*0" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="field" for="in-expr-b">
+        <span data-i18n="pg_expr_b">Right side B</span>
+        <input id="in-expr-b" name="expr_b" type="text" value="x" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-funcs">
+      <label class="field" for="in-funcs">
+        <span><span data-i18n="pg_funcs">Functions (semicolon separated)</span></span>
+        <textarea id="in-funcs" name="funcs" rows="2" spellcheck="false">x^2*y; sin(x)+y</textarea>
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-vars">
+      <label class="field" for="in-vars">
+        <span data-i18n="pg_vars">Variables (comma separated)</span>
+        <input id="in-vars" name="vars_mat" type="text" value="x,y" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-groebner">
+      <label class="field" for="in-gens">
+        <span data-i18n="pg_gens">Polynomial generators (semicolon separated)</span>
+        <textarea id="in-gens" name="gens" rows="2" spellcheck="false">x*y - 1; x - y</textarea>
+      </label>
+      <label class="field" for="in-groebner-vars" style="margin-top: 10px;">
+        <span data-i18n="pg_vars">Variables (comma separated)</span>
+        <input id="in-groebner-vars" name="groebner_vars" type="text" value="x,y" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-cse">
+      <label class="field" for="in-cse-funcs">
+        <span data-i18n="pg_funcs">Functions (semicolon separated)</span>
+        <textarea id="in-cse-funcs" name="cse_funcs" rows="2" spellcheck="false">x^2*y + sin(x); x^2*y - cos(y)</textarea>
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-det">
+      <label class="field" for="in-matrix">
+        <span data-i18n="pg_matrix">Matrix (rows by semicolon, columns by comma)</span>
+        <textarea id="in-matrix" name="matrix" rows="2" spellcheck="false">x+1, y; 2, x-1</textarea>
+      </label>
+      <label class="field" for="in-lambda" style="margin-top: 10px;">
+        <span data-i18n="pg_lambda">Eigenvalue variable (leave empty for determinant)</span>
+        <input id="in-lambda" name="lambda" type="text" value="" placeholder="e.g. L" spellcheck="false" autocomplete="off">
+      </label>
+    </div>
+
+    <div class="op-pane" id="pane-ode">
+      <p class="dim" style="margin: 0 0 8px; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink-soft);" data-i18n="pg_ode_note">Second-order constant coefficients a·y″ + b·y′ + c·y = 0, with y(0), y′(0) evaluated at t.</p>
+      <div class="field-pair">
+        <label class="field" for="in-ode-a"><span data-i18n="pg_ode_a">a</span><input id="in-ode-a" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+        <label class="field" for="in-ode-b"><span data-i18n="pg_ode_b">b</span><input id="in-ode-b" type="text" inputmode="decimal" value="2" autocomplete="off"></label>
+        <label class="field" for="in-ode-c"><span data-i18n="pg_ode_c">c</span><input id="in-ode-c" type="text" inputmode="decimal" value="5" autocomplete="off"></label>
+        <label class="field" for="in-ode-y0"><span data-i18n="pg_ode_y0">y(0)</span><input id="in-ode-y0" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+        <label class="field" for="in-ode-dy0"><span data-i18n="pg_ode_dy0">y′(0)</span><input id="in-ode-dy0" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+        <label class="field" for="in-ode-t"><span data-i18n="pg_ode_t">t</span><input id="in-ode-t" type="text" inputmode="decimal" value="1" autocomplete="off"></label>
+      </div>
+    </div>
+
+    <div class="desk-actions">
+      <button class="btn btn-primary" type="submit" data-i18n="pg_run">Work it out</button>
+      <span class="desk-hint" data-i18n="pg_run_hint">Enter or a short pause also runs the pencil.</span>
+    </div>
+  </form>
+
+  <section class="result-sheet" aria-live="polite" aria-label="Result sheet">
+    <div class="result-head">
+      <div>
+        <span class="result-kicker" id="result-kicker" data-i18n="pg_result">Working result</span>
+        <h2 class="result-title" id="result-title">Differentiate</h2>
+      </div>
+      <span class="live-dot" data-i18n="card_computed">computed in your browser</span>
+    </div>
+    <div class="result-body" id="result-body"></div>
+  </section>
+</div>
+
+<div class="sketch-rule" aria-hidden="true"></div>
+
+<section class="section" id="desk-notes">
+  <div class="sec-head"><span class="sec-no">*</span><h2 class="sec-title">Reading the answers</h2></div>
+  <div class="desk-grid">
+    <article class="slip">
+      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.5 C15.8 4.8 17.6 13 18.2 18.2 C18.8 23.4 17.2 31 12 30.4"/><path d="M7 18.2 H30"/><path d="M13 8.2 H22 M25 26.8 H31"/><path d="M27.4 24 l3.6 2.8 -3.6 2.6"/></g></svg></span><div><span class="pkg">Notation</span><span class="pkg-path">input grammar</span></div></div>
+      <p>Write multiplication explicitly with <code>*</code>. Supported functions are <code>sin</code>, <code>cos</code>, <code>exp</code> and <code>ln</code>; powers take integer exponents. Decimal literals become exact rationals.</p>
+      <ul class="api-dots"><li>x^3*sin(y)+exp(2*x)</li><li>3*x^2+cos(x)</li><li>ln(cos(exp(x)))</li></ul>
+    </article>
+    <article class="slip">
+      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 27.5 V8.5 H15 M29.5 27.5 V8.5 H21"/><path d="M6.5 27.5 H29.5"/><path d="M15.2 14.2 l5.6 4.4 M20.8 14.2 l-5.6 4.4 M18 12.4 v8.2"/><path d="M14.8 25 C17.2 22.2 19.6 22 22 25"/></g></svg></span><div><span class="pkg">Gröbner notes</span><span class="pkg-path">integer coefficients</span></div></div>
+      <p>The basis table uses lexicographic order over the variable list you enter. Generators must have integer coefficients; separate them with semicolons and watch the variable order.</p>
+      <ul class="api-dots"><li>x*y - 1; x - y</li><li>x^2 + y^2 - 1; x - y</li></ul>
+    </article>
+    <article class="slip">
+      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10.5" width="13" height="15" rx="1.4"/><path d="M10.2 10.5 V7.4 M13.5 10.5 V7.4 M16.8 10.5 V7.4 M10.2 25.5 V28.6 M13.5 25.5 V28.6 M16.8 25.5 V28.6"/><path d="M20 15.5 C23.6 15.2 26 16.4 28.6 18.4 C26.4 20.2 23.8 21 20 20.8"/><circle cx="26.2" cy="18.2" r="1.6"/><path d="M11 18.6 h5 M11 21.6 h3.4"/></g></svg></span><div><span class="pkg">Integer lowering</span><span class="pkg-path">VM · Wasm · ELF64</span></div></div>
+      <p>The codegen pencil accepts integer constants, <code>+</code>, <code>-</code>, <code>*</code> and non-negative powers of the listed variables. Integer values are comma separated; rational constants truncate toward zero.</p>
+      <ul class="api-dots"><li>x^2 + 2*y at 3,4</li></ul>
+    </article>
+  </div>
+</section>
+</main>
+<footer class="colophon">
+  <span class="foot-note" data-i18n="foot_note_body">Prose and the API reference stay in English; interface labels follow the language switch.</span>
+  <div class="foot-links">
+    <a href="https://github.com/moonbitstack/moonsym">github.com/moonbitstack/moonsym</a>
+    <a href="https://mooncakes.io/docs/moonbitstack/moonsym">mooncakes</a>
+    <a href="https://github.com/moonbitstack/moonsym/blob/master/LICENSE">Apache-2.0</a>
+  </div>
+</footer>
+</div>
+</div>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

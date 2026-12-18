@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moonsym</title>
+<meta name="description" content="A progressive guide to moonsym: hash-consed expressions, e-graph equivalence, calculus, Taylor series, Gröbner bases, SMT assumptions, symbolic matrices, ODEs, sparse derivatives and integer code generation.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27%23cf4a34%27%20stroke-width=%276.4%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.7%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%272.5%27%20fill=%27%232f2b26%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Patrick+Hand&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/responsive.css">
+</head>
+<body>
+<a class="skip-link" href="#main" data-i18n="skip_link">Skip to content</a>
+<div class="desk">
+<div class="sheet">
+<header class="masthead">
+  <a class="brand" href="index.html" aria-label="moonsym home">
+    <img src="assets/logo.svg" width="48" height="48" alt="">
+    <span class="wordmark">moonsym</span>
+  </a>
+  <nav class="tabs" aria-label="Primary">
+      <a class="tab" href="index.html" data-i18n="nav_home">Home</a>
+      <a class="tab" href="guide.html" aria-current="page" data-i18n="nav_guide">Guide</a>
+      <a class="tab" href="playground.html" data-i18n="nav_desk">Derivation Desk</a>
+      <a class="tab" href="api.html" data-i18n="nav_api">API</a>
+  </nav>
+  <div class="tools">
+    <details class="toolbox">
+      <summary class="chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2c.5 0 .9.3.9.8v1.9a.9.9 0 0 1-1.8 0V4c0-.5.4-.8.9-.8Zm0 15.1c.5 0 .9.3.9.8v1.1a.9.9 0 0 1-1.8 0V19c0-.5.4-.7.9-.7ZM3.4 11.3h1.8a.9.9 0 0 1 0 1.8H3.4a.9.9 0 0 1 0-1.8Zm15.4 0h1.8a.9.9 0 0 1 0 1.8h-1.8a.9.9 0 0 1 0-1.8ZM6.3 5.1l1.3 1.3a.9.9 0 0 1-1.3 1.3L5 6.4a.9.9 0 0 1 1.3-1.3Zm10.1 10.1 1.3 1.3a.9.9 0 0 1-1.3 1.3l-1.3-1.3a.9.9 0 0 1 1.3-1.3Zm1.3-10.1a.9.9 0 0 1 1.3 1.3l-1.3 1.3a.9.9 0 0 1-1.3-1.3l1.3-1.3ZM6.3 15.2a.9.9 0 0 1 1.3 1.3L6.3 17.8a.9.9 0 0 1-1.3-1.3l1.3-1.3ZM12 7.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2Z" fill="currentColor"/></svg><span data-i18n="tools_lighting">Lighting</span></summary>
+      <div class="tool-panel">
+        <label><span data-i18n="theme_label">Paper mode</span>
+          <select id="theme-select" aria-label="Paper mode">
+            <option value="system" data-i18n="theme_system">Follow system</option>
+            <option value="light" data-i18n="theme_paper">Scratch paper (light)</option>
+            <option value="dark" data-i18n="theme_slate">Slate (dark)</option>
+            <option value="scheduled" data-i18n="theme_scheduled">Scheduled 07:00–19:00</option>
+          </select>
+        </label>
+        <label><span data-i18n="tz_label">IANA time zone</span>
+          <input id="tz-input" type="text" list="tz-list" autocomplete="off" spellcheck="false" data-i18n-placeholder="tz_placeholder" placeholder="e.g. Asia/Shanghai">
+        </label>
+        <datalist id="tz-list">
+          <option value="UTC"></option>
+          <option value="Asia/Shanghai"></option>
+          <option value="Asia/Tokyo"></option>
+          <option value="Asia/Singapore"></option>
+          <option value="Europe/London"></option>
+          <option value="Europe/Berlin"></option>
+          <option value="America/New_York"></option>
+          <option value="America/Los_Angeles"></option>
+          <option value="Australia/Sydney"></option>
+        </datalist>
+        <p class="note" data-i18n="lighting_note">Two hand-written modes: cream scratch paper and chalk on slate. Scheduled uses paper during your local daytime.</p>
+        <p class="note" id="lighting-state"></p>
+      </div>
+    </details>
+    <button class="chip" id="lang-toggle" type="button">ZH</button>
+    <a class="chip" href="https://github.com/moonbitstack/moonsym" aria-label="moonsym on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6c-5.3 0-9.6 4.3-9.6 9.6 0 4.3 2.8 7.9 6.6 9.2.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-1.9 1-2.6-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.7 1a9.3 9.3 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.3.2 2.3.1 2.6.6.7 1 1.5 1 2.6 0 3.7-2.3 4.6-4.5 4.8.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5a9.6 9.6 0 0 0 6.6-9.2c0-5.3-4.3-9.6-9.6-9.6Z" fill="currentColor"/></svg><span data-i18n="nav_github">GitHub</span></a>
+  </div>
+</header>
+<main id="main">
+<div class="notebook">
+  <aside class="margin-rail" aria-label="Guide chapters">
+    <span class="rail-title" data-i18n="rail_title">Lab notebook index</span>
+    <ol>
+      <li><a class="rail-link" href="#install"><span class="rail-no">01</span><span data-i18n="g1_title">Install and a first expression</span></a></li>
+      <li><a class="rail-link" href="#rationals"><span class="rail-no">02</span><span data-i18n="g2_title">Exact rationals and normalization</span></a></li>
+      <li><a class="rail-link" href="#egraph"><span class="rail-no">03</span><span data-i18n="g3_title">E-graph saturation</span></a></li>
+      <li><a class="rail-link" href="#diff"><span class="rail-no">04</span><span data-i18n="g4_title">Closed-form differentiation</span></a></li>
+      <li><a class="rail-link" href="#integrate"><span class="rail-no">05</span><span data-i18n="g5_title">Indefinite and definite integrals</span></a></li>
+      <li><a class="rail-link" href="#taylor"><span class="rail-no">06</span><span data-i18n="g6_title">Taylor expansion</span></a></li>
+      <li><a class="rail-link" href="#groebner"><span class="rail-no">07</span><span data-i18n="g7_title">Polynomials and Gröbner bases</span></a></li>
+      <li><a class="rail-link" href="#smt"><span class="rail-no">08</span><span data-i18n="g8_title">SMT assumption checks</span></a></li>
+      <li><a class="rail-link" href="#linalg"><span class="rail-no">09</span><span data-i18n="g9_title">Symbolic matrices</span></a></li>
+      <li><a class="rail-link" href="#ode"><span class="rail-no">10</span><span data-i18n="g10_title">Linear constant-coefficient ODEs</span></a></li>
+      <li><a class="rail-link" href="#sparse"><span class="rail-no">11</span><span data-i18n="g11_title">Sparse Jacobians, Hessians and CSE</span></a></li>
+      <li><a class="rail-link" href="#codegen"><span class="rail-no">12</span><span data-i18n="g12_title">Lowering to IR, Wasm and ELF64</span></a></li>
+      <li><a class="rail-link" href="#laws"><span class="rail-no">13</span><span data-i18n="g13_title">Proof laws</span></a></li>
+    </ol>
+  </aside>
+  <div class="guide-body">
+    <div class="guide-intro">
+      <p class="eyebrow"><span class="dash"></span>LAB NOTEBOOK · FROM FIRST EXPRESSION TO OBJECT FILE</p>
+      <h1 style="font-family: var(--font-display); font-size: clamp(2.7rem, 6vw, 4.1rem); line-height: 0.95; margin: 2px 0 6px;">A guided derivation</h1>
+      <p class="sec-sub">Chapters in reading order. Every block compiles as written; the output below each block is what the library returns when it runs.</p>
+    </div>
+    <section class="chapter" id="install">
+      <div class="chapter-head"><span class="chapter-no">01</span><h2 data-i18n="g1_title">Install and a first expression</h2></div>
+      <p>Add the library to a MoonBit module and open a scratch arena. Nodes are hash-consed: asking twice for the same node returns the same <code>ExprId</code>. <code>to_infix</code> prints a fully parenthesized canonical string and <code>eval</code> plugs in numbers.</p>
+      <div class="code-card"><div class="bar"><span>chapter_01.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;first expression&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let x2 = a.sym(&quot;x&quot;)
+  assert_eq(x, x2)
+  let f = a.pow(x, 3)
+  assert_eq(a.to_infix(f), &quot;(x^3)&quot;)
+  assert_eq(a.eval(f, Map([(&quot;x&quot;, 2.0)])), 8.0)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">x == x2            -&gt; true
+to_infix(x^3)      -&gt; (x^3)
+eval(x^3, x = 2)   -&gt; 8</pre>
+      <span class="guide-note">The module line is <code>moon add moonbitstack/moonsym</code>; the test block is the first thing a new scratch project runs.</span>
+    </section>
+    <section class="chapter" id="rationals">
+      <div class="chapter-head"><span class="chapter-no">02</span><h2 data-i18n="g2_title">Exact rationals and normalization</h2></div>
+      <p>Rationals reduce to lowest terms with a positive denominator. Sums and products flatten nested nodes and fold constants and identities as they are built, so equal subexpressions share one id.</p>
+      <div class="code-card"><div class="bar"><span>chapter_02.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;exact rationals&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let half = a.rat(1L, 2L)
+  assert_eq(a.to_infix(a.add(a.mul(a.int(3L), x), y)), &quot;((3 * x) + y)&quot;)
+  assert_eq(a.to_infix(a.mul(half, a.rat(2L, 3L))), &quot;(1/3)&quot;)
+  assert_eq(a.to_infix(a.add(x, a.int(0L))), &quot;x&quot;)
+  assert_eq(a.to_infix(a.mul(x, a.int(1L))), &quot;x&quot;)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">3*x + y            -&gt; ((3 * x) + y)
+(1/2) * (2/3)      -&gt; (1/3)
+x + 0              -&gt; x
+x * 1              -&gt; x</pre>
+      <span class="guide-note">No floating point appears in the construction path; <code>a.rat(2L, 4L)</code> and <code>a.rat(1L, 2L)</code> are the same node.</span>
+    </section>
+    <section class="chapter" id="egraph">
+      <div class="chapter-head"><span class="chapter-no">03</span><h2 data-i18n="g3_title">E-graph saturation</h2></div>
+      <p><code>simplify_egraph_equiv</code> lowers both expressions into an e-graph and saturates three rewrite rules: <code>add-zero</code>, <code>mul-one</code> and <code>mul-zero</code>. Two expressions are reported equal when saturation puts them in the same e-class.</p>
+      <div class="code-card"><div class="bar"><span>chapter_03.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;e-graph equivalence&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let rewritten = a.add(x, a.mul(y, a.int(0L)))
+  assert_true(a.simplify_egraph_equiv(rewritten, x))
+  assert_false(a.simplify_egraph_equiv(a.add(x, y), x))
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">equiv(x + y*0, x) -&gt; true
+equiv(x + y, x)     -&gt; false</pre>
+      <span class="guide-note">Use it as a cheap equivalence check on rewritten trees; it is deliberately bounded by node and iteration limits.</span>
+    </section>
+    <section class="chapter" id="diff">
+      <div class="chapter-head"><span class="chapter-no">04</span><h2 data-i18n="g4_title">Closed-form differentiation</h2></div>
+      <p><code>diff</code> walks the DAG with the sum, product, power, trigonometric, exponential and logarithm rules. The result is another interned tree, printed here in canonical infix form.</p>
+      <div class="code-card"><div class="bar"><span>chapter_04.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;differentiation&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let f = a.add(a.mul(a.pow(x, 3), a.sin(y)), a.exp(a.mul(a.int(2L), x)))
+  let df_dx = @moonsym.diff(a, f, &quot;x&quot;)
+  let df_dy = @moonsym.diff(a, f, &quot;y&quot;)
+  assert_eq(a.to_infix(df_dx), &quot;((3 * (x^2) * sin(y)) + (exp((2 * x)) * 2))&quot;)
+  assert_eq(a.to_infix(df_dy), &quot;(cos(y) * (x^3))&quot;)
+  let env : Map[String, Double] = Map([(&quot;x&quot;, 1.0), (&quot;y&quot;, 0.5)])
+  assert_true((a.eval(df_dx, env) - 16.2163888137).abs() &lt; 1.0e-7)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">df/dx -&gt; ((3 * (x^2) * sin(y)) + (exp((2 * x)) * 2))
+df/dy -&gt; (cos(y) * (x^3))
+eval(df/dx, x=1, y=0.5) -&gt; 16.21638881367391</pre>
+      <span class="guide-note">The product rule emits one summand per factor; chain rule pulls the inner derivative out with <code>arena.mul</code>.</span>
+    </section>
+    <section class="chapter" id="integrate">
+      <div class="chapter-head"><span class="chapter-no">05</span><h2 data-i18n="g5_title">Indefinite and definite integrals</h2></div>
+      <p><code>integrate</code> returns an optional antiderivative. It covers constants, symbols, sums, constant multiples and the elementary power, trigonometric, exponential and logarithm patterns. When no rule applies it returns <code>None</code> instead of guessing.</p>
+      <div class="code-card"><div class="bar"><span>chapter_05.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;integrating sums&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let g = a.add(a.mul(a.int(3L), a.pow(x, 2)), a.cos(x))
+  let ig = @moonsym.integrate(a, g, &quot;x&quot;).unwrap()
+  assert_eq(a.to_infix(ig), &quot;((3 * (1/3) * (x^3)) + sin(x))&quot;)
+  let at_one = a.eval(ig, Map([(&quot;x&quot;, 1.0)]))
+  let at_zero = a.eval(ig, Map([(&quot;x&quot;, 0.0)]))
+  assert_true(((at_one - at_zero) - 1.8414709848).abs() &lt; 1.0e-7)
+  assert_eq(@moonsym.integrate(a, a.sin(a.pow(x, 2)), &quot;x&quot;) is None, true)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">integral        -&gt; ((3 * (1/3) * (x^3)) + sin(x))
+area on [0, 1]  -&gt; 1.8414709848078965
+integrate(sin(x^2), x) -&gt; none</pre>
+      <span class="guide-note">Evaluate both ends of the antiderivative with <code>a.eval</code> to get a definite integral.</span>
+    </section>
+    <section class="chapter" id="taylor">
+      <div class="chapter-head"><span class="chapter-no">06</span><h2 data-i18n="g6_title">Taylor expansion</h2></div>
+      <p><code>taylor</code> expands any expression around a centre to the requested order. Coefficients are exact rationals: integer values are kept, other values are rounded to six decimal places before dividing by <code>k!</code>.</p>
+      <div class="code-card"><div class="bar"><span>chapter_06.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;taylor expansion&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let t = @moonsym.taylor(a, a.exp(x), &quot;x&quot;, 0.0, 4)
+  assert_eq(a.to_infix(t), &quot;(1 + x + ((1/2) * (x^2)) + ((1/6) * (x^3)) + ((1/24) * (x^4)))&quot;)
+  assert_eq(a.eval(t, Map([(&quot;x&quot;, 0.5)])), 1.6484375)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">T4(exp(x), 0) -&gt; (1 + x + ((1/2) * (x^2)) + ((1/6) * (x^3)) + ((1/24) * (x^4)))
+value at 0.5  -&gt; 1.6484375</pre>
+      <span class="guide-note">Nonzero centres shift the variable with <code>a.sub(x_sym, x0)</code> before raising it to each power.</span>
+    </section>
+    <section class="chapter" id="groebner">
+      <div class="chapter-head"><span class="chapter-no">07</span><h2 data-i18n="g7_title">Polynomials and Gröbner bases</h2></div>
+      <p><code>Poly</code> stores normalized terms with rational coefficients. <code>reduce</code> performs multivariate division under lexicographic order, and <code>groebner_buchberger</code> completes a generator list into a monic basis whose S-polynomials reduce to zero.</p>
+      <div class="code-card"><div class="bar"><span>chapter_07.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;groebner basis&quot; {
+  let x = @poly.Poly::var_sym(&quot;x&quot;)
+  let y = @poly.Poly::var_sym(&quot;y&quot;)
+  let one = @poly.Poly::const_int(1L)
+  let p1 = x.mul(y).sub(one)
+  let p2 = x.sub(y)
+  let basis = @poly.groebner_buchberger([p1, p2], [&quot;x&quot;, &quot;y&quot;])
+  assert_true(basis.contains(y.mul(y).sub(one)))
+  assert_true(p1.reduce(basis, [&quot;x&quot;, &quot;y&quot;]).is_zero())
+  let rem = x.mul(x).reduce([x.sub(one)], [&quot;x&quot;])
+  assert_eq(rem, one)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">basis contains y^2 - 1 -&gt; true
+p1 mod basis           -&gt; 0
+x^2 mod (x - 1)        -&gt; 1</pre>
+      <span class="guide-note">The basis for <code>{x*y - 1, x - y}</code> is <code>x*y - 1</code>, <code>x - y</code> and <code>y^2 - 1</code>.</span>
+    </section>
+    <section class="chapter" id="smt">
+      <div class="chapter-head"><span class="chapter-no">08</span><h2 data-i18n="g8_title">SMT assumption checks</h2></div>
+      <p>When a simplification depends on a side condition, ask the SMT bridge whether the assumption context is satisfiable. <code>check_assumption_sat</code> sends the script to the solver and reports whether the answer contains <code>sat</code>.</p>
+      <div class="code-card"><div class="bar"><span>chapter_08.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;assumption checks&quot; {
+  let sat = &quot;(set-logic QF_LIA)(declare-fun x () Int)(assert (&gt; x 0))(check-sat)&quot;
+  let unsat = &quot;(set-logic QF_LIA)(declare-fun x () Int)(assert (&gt; x 0))(assert (&lt; x 0))(check-sat)&quot;
+  assert_true(@cas.check_assumption_sat(sat))
+  assert_false(@cas.check_assumption_sat(unsat))
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">x &gt; 0               -&gt; sat: true
+x &gt; 0 and x &lt; 0     -&gt; sat: false</pre>
+      <span class="guide-note">Malformed scripts are reported as <code>false</code> rather than raising.</span>
+    </section>
+    <section class="chapter" id="linalg">
+      <div class="chapter-head"><span class="chapter-no">09</span><h2 data-i18n="g9_title">Symbolic matrices</h2></div>
+      <p><code>SymMat</code> is a dense row-major matrix of expression ids. <code>det</code> expands cofactors along the first row; <code>char_poly</code> builds <code>det(L*I - M)</code> for an eigenvalue variable name you choose.</p>
+      <div class="code-card"><div class="bar"><span>chapter_09.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;symbolic determinant&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let m = @linalg.SymMat::new(2, 2, [
+    a.add(x, a.int(1L)), y,
+    a.int(2L), a.sub(x, a.int(1L)),
+  ])
+  let d = @linalg.det(a, m)
+  assert_eq(a.to_infix(d), &quot;(((x + 1) * (x + -1)) + (-1 * y * 2))&quot;)
+  assert_eq(a.eval(d, Map([(&quot;x&quot;, 3.0), (&quot;y&quot;, 2.0)])), 4.0)
+  let n = @linalg.SymMat::new(2, 2, [a.int(1L), a.int(2L), a.int(3L), a.int(4L)])
+  let cp = @linalg.char_poly(a, n, &quot;L&quot;)
+  assert_true((a.eval(cp, Map([(&quot;L&quot;, 2.0)])) + 8.0).abs() &lt; 1.0e-9)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">det            -&gt; (((x + 1) * (x + -1)) + (-1 * y * 2))
+det at (3, 2)  -&gt; 4
+char_poly(L) at L = 2 -&gt; -8</pre>
+      <span class="guide-note">Non-square or empty matrices return the zero expression.</span>
+    </section>
+    <section class="chapter" id="ode">
+      <div class="chapter-head"><span class="chapter-no">10</span><h2 data-i18n="g10_title">Linear constant-coefficient ODEs</h2></div>
+      <p>Second-order equations are classified by the sign of the discriminant. The result carries the roots (or <code>alpha</code>, <code>beta</code> for a complex pair) and <code>eval_second_order_ivp</code> evaluates the matching initial-value solution at any time.</p>
+      <div class="code-card"><div class="bar"><span>chapter_10.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;linear ode&quot; {
+  let sol = @ode.solve_second_order_const(1.0, 2.0, 5.0)
+  match sol {
+    ComplexConjugate(alpha~, beta~) =&gt; {
+      assert_eq(alpha, -1.0)
+      assert_eq(beta, 2.0)
+    }
+    _ =&gt; assert_true(false)
+  }
+  assert_eq(@ode.eval_second_order_ivp(sol, 1.0, 0.0, 0.0), 1.0)
+  let first = @ode.solve_first_order_linear(2.0, 6.0)
+  assert_eq(@ode.eval_second_order_ivp(first, 5.0, 0.0, 0.0), 5.0)
+  match first {
+    FirstOrder(expr~, ..) =&gt; assert_eq(expr, &quot;C*exp(-2*t) + 3&quot;)
+    _ =&gt; assert_true(false)
+  }
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">y&#x27;&#x27; + 2y&#x27; + 5y = 0 -&gt; complex conjugate, alpha = -1, beta = 2
+y(0) with y(0)=1, y&#x27;(0)=0 -&gt; 1
+y&#x27; + 2y = 6         -&gt; C*exp(-2*t) + 3</pre>
+      <span class="guide-note">First-order solutions store their printed form in the <code>FirstOrder.expr</code> field and evaluate with the same initial-value entry point.</span>
+    </section>
+    <section class="chapter" id="sparse">
+      <div class="chapter-head"><span class="chapter-no">11</span><h2 data-i18n="g11_title">Sparse Jacobians, Hessians and CSE</h2></div>
+      <p>Structured derivatives never materialize dense zero matrices: <code>sparse_jacobian</code> keeps only nonzero partial derivatives, and <code>sparse_hessian</code> keeps the upper triangle. <code>cse</code> emits each shared DAG node once as a temporary in dependency order.</p>
+      <div class="code-card"><div class="bar"><span>chapter_11.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;sparse structures&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let f0 = a.mul(a.pow(x, 2), a.sin(y))
+  let f1 = a.add(x, a.exp(y))
+  let jac = @moonsym.sparse_jacobian(a, [f0, f1], [&quot;x&quot;, &quot;y&quot;])
+  assert_eq(jac.length(), 4)
+  assert_eq(jac[0].row, 0)
+  assert_eq(jac[0].col, 0)
+  let hess = @codegen.sparse_hessian(a, a.add(a.mul(a.pow(x, 2), y), a.pow(y, 3)), [&quot;x&quot;, &quot;y&quot;])
+  assert_eq(hess.length(), 3)
+  let shared = a.add(x, y)
+  let program = @codegen.cse(a, [a.mul(shared, shared), a.mul(shared, x)])
+  assert_eq(program.temps.length(), 5)
+  assert_eq(program.outputs.length(), 2)
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">jacobian entries     -&gt; 4 (rows 0..1, cols 0..1)
+hessian entries      -&gt; 3 (upper triangle)
+CSE temporaries      -&gt; 5
+CSE outputs          -&gt; 2</pre>
+      <span class="guide-note">Each <code>SparseEntry</code> carries <code>row</code>, <code>col</code> and the symbolic <code>expr</code> of the derivative.</span>
+    </section>
+    <section class="chapter" id="codegen">
+      <div class="chapter-head"><span class="chapter-no">12</span><h2 data-i18n="g12_title">Lowering to IR, Wasm and ELF64</h2></div>
+      <p>Integer expressions lower to a verified Int32 function. <code>eval_i32_vm</code> runs it through the register VM, <code>lower_i32_to_wasm</code> emits a WebAssembly binary and <code>lower_i32_to_elf64</code> emits an x86_64 relocatable object.</p>
+      <div class="code-card"><div class="bar"><span>chapter_12.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;integer lowering&quot; {
+  let a = @moonsym.arena()
+  let x = a.sym(&quot;x&quot;)
+  let y = a.sym(&quot;y&quot;)
+  let poly = a.add(a.pow(x, 2), a.mul(a.int(2L), y))
+  assert_eq(@codegen.eval_i32_vm(a, poly, [&quot;x&quot;, &quot;y&quot;], [3, 4][:], opt=true), 17)
+  let wasm = @codegen.lower_i32_to_wasm(a, poly, [&quot;x&quot;, &quot;y&quot;])
+  assert_eq(wasm[0:4], b&quot;\x00asm&quot;[:])
+  let elf = @codegen.lower_i32_to_elf64(a, poly, [&quot;x&quot;, &quot;y&quot;])
+  assert_eq(elf[0:4], b&quot;\x7fELF&quot;[:])
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">VM value at (3, 4) -&gt; 17
+Wasm               -&gt; 52 bytes, magic 00 61 73 6d
+ELF64              -&gt; 583 bytes, magic 7f 45 4c 46</pre>
+      <span class="guide-note">Symbols outside the parameter list lower to zero; rational constants truncate toward zero.</span>
+    </section>
+    <section class="chapter" id="laws">
+      <div class="chapter-head"><span class="chapter-no">13</span><h2 data-i18n="g13_title">Proof laws</h2></div>
+      <p>The <code>laws</code> package states five algebraic invariants with preconditions for the proof checker: derivative degree reduction, polynomial product degree, non-negative CSE bounds, Taylor term counts and matrix entry lower bounds.</p>
+      <div class="code-card"><div class="bar"><span>chapter_13.mbt</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div><pre data-lang="mbt"><code>test &quot;laws&quot; {
+  assert_true(@laws.law_diff_power_deg(5))
+  assert_true(@laws.law_poly_mul_deg(2, 3))
+  assert_true(@laws.law_cse_non_negative(3, 10))
+  assert_true(@laws.law_taylor_term_count(4))
+  assert_true(@laws.law_sym_mat_det_size(3))
+}</code></pre></div>
+      <p class="out-tag">→ output</p>
+<pre class="out">law_diff_power_deg(5)      -&gt; true
+law_poly_mul_deg(2, 3)     -&gt; true
+law_cse_non_negative(3,10) -&gt; true
+law_taylor_term_count(4)   -&gt; true
+law_sym_mat_det_size(3)    -&gt; true</pre>
+      <span class="guide-note">Run <code>moon prove src/laws</code> with z3 on the path to check the contracts.</span>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="colophon">
+  <span class="foot-note" data-i18n="foot_note_body">Prose and the API reference stay in English; interface labels follow the language switch.</span>
+  <div class="foot-links">
+    <a href="https://github.com/moonbitstack/moonsym">github.com/moonbitstack/moonsym</a>
+    <a href="https://mooncakes.io/docs/moonbitstack/moonsym">mooncakes</a>
+    <a href="https://github.com/moonbitstack/moonsym/blob/master/LICENSE">Apache-2.0</a>
+  </div>
+</footer>
+</div>
+</div>
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>
