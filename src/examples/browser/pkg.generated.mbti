@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsym/examples/browser"
+
+// Values
+pub fn sym_assumption(String) -> String
+
+pub fn sym_cse(String) -> String
+
+pub fn sym_det(String, String) -> String
+
+pub fn sym_diff(String, String) -> String
+
+pub fn sym_elf_bytes(String, String) -> String
+
+pub fn sym_equiv(String, String) -> String
+
+pub fn sym_eval(String, String, String) -> String
+
+pub fn sym_groebner(String, String) -> String
+
+pub fn sym_hessian(String, String) -> String
+
+pub fn sym_infix(String) -> String
+
+pub fn sym_integrate(String, String) -> String
+
+pub fn sym_jacobian(String, String) -> String
+
+pub fn sym_ode(Double, Double, Double, Double, Double, Double) -> String
+
+pub fn sym_taylor(String, String, Double, Int32) -> String
+
+pub fn sym_vm_eval(String, String, String) -> String
+
+pub fn sym_wasm_bytes(String, String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

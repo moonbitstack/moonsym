@@ -1,0 +1,14 @@
+import {
+  "moonbitstack/moonsym/expr",
+  "moonbitstack/moonsym/poly",
+  "moonbitstack/moonsym/cas",
+  "moonbitstack/moonsym/codegen",
+  "moonbitstack/moonsym/linalg",
+  "moonbitstack/moonsym/ode",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
