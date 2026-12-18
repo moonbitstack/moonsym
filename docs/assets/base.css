@@ -5,6 +5,7 @@
 :root {
   color-scheme: light;
   --font-display: "Caveat", "Ma Shan Zheng", "STXingkai", "Segoe Script", cursive;
+  --font-title: "EB Garamond", "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-hand: "Kalam", "LXGW WenKai TC", "KaiTi", "Segoe Print", cursive;
   --font-zh: "LXGW WenKai TC", "KaiTi", "STKaiti", serif;
   --font-zh-brush: "Ma Shan Zheng", "STXingkai", "KaiTi", serif;
@@ -305,12 +306,12 @@ html[data-theme="dark"] .brand img {
 }
 
 .brand .wordmark {
-  font-family: var(--font-display);
+  font-family: var(--font-title);
   font-weight: 600;
-  font-size: 2.15rem;
-  line-height: 0.9;
-  letter-spacing: 0.005em;
-  padding-bottom: 2px;
+  font-size: 1.95rem;
+  line-height: 1;
+  letter-spacing: 0.012em;
+  padding-bottom: 0;
 }
 
 .brand-sub {
