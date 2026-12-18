@@ -6,10 +6,10 @@
 <title>Derivation Desk — moonsym</title>
 <meta name="description" content="Interactive symbolic algebra desk: differentiate, integrate, expand Taylor series, test e-graph equivalence, compute Gröbner bases, sparse Jacobians and Hessians, symbolic determinants, ODEs, and integer Wasm/ELF64 lowering live in the browser.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27%23cf4a34%27%20stroke-width=%276.4%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.7%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%272.5%27%20fill=%27%232f2b26%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%20role=%27img%27%20aria-label=%27moonsym%20mark%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27pen%27%20x1=%2710%27%20y1=%2710%27%20x2=%2754%27%20y2=%2754%27%20gradientUnits=%27userSpaceOnUse%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23b84532%27/%3E%3Cstop%20offset=%270.55%27%20stop-color=%27%23a23a2b%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%238c2f24%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27url(%23pen)%27%20stroke-width=%274.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.6%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%271.8%27%20fill=%27%233a332a%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Patrick+Hand&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/pages.css">
@@ -67,13 +67,13 @@
 <main id="main">
 <section class="section desk-head">
   <p class="eyebrow"><span class="dash"></span><span data-i18n="pg_kicker">WORKING SHEET 002 · THE INTERACTIVE DESK</span></p>
-  <h1 style="font-family: var(--font-display); font-weight: 700; font-size: clamp(2.9rem, 6.4vw, 4.5rem); line-height: 0.92; margin: 4px 0 6px;" data-i18n="pg_title">The derivation desk</h1>
-  <p class="sec-sub" data-i18n="pg_lede">Write an expression, pick a pencil. Every answer is computed by the MoonBit engine compiled for this page.</p>
+  <h1 style="font-family: var(--font-display); font-weight: 600; font-size: clamp(2.9rem, 6.4vw, 4.5rem); line-height: 0.95; margin: 4px 0 6px;" data-i18n="pg_title">The derivation desk</h1>
+  <p class="sec-sub" data-i18n="pg_lede">Write an expression and choose an operation. Every answer is computed by the MoonBit engine compiled for this page.</p>
 </section>
 
 <div class="desk-work">
   <form class="control-sheet" id="desk-form" autocomplete="off">
-    <span class="control-label" data-i18n="pg_tools">Pick a pencil</span>
+    <span class="control-label" data-i18n="pg_tools">Choose an operation</span>
     <div class="ops" role="group" aria-label="Operations">
       <button class="op" type="button" data-op="diff" aria-pressed="true"><span class="op-glyph">∂</span><span data-i18n="op_diff">Differentiate</span></button>
       <button class="op" type="button" data-op="integrate" aria-pressed="false"><span class="op-glyph">∫</span><span data-i18n="op_integrate">Integrate</span></button>
@@ -89,7 +89,7 @@
       <button class="op" type="button" data-op="codegen" aria-pressed="false"><span class="op-glyph">VM</span><span data-i18n="op_codegen">Codegen</span></button>
     </div>
 
-    <span class="control-label" style="font-size: 1.18rem;" data-i18n="pg_clippings">Clippings pinned to the corner</span>
+    <span class="control-label" style="font-size: 1.18rem;" data-i18n="pg_clippings">Worked examples</span>
     <div class="clippings">
       <button class="clip" type="button" data-sample="diff-power">∂ power rule</button>
       <button class="clip" type="button" data-sample="diff-chain">∂ chain rule</button>
@@ -215,8 +215,8 @@
     </div>
 
     <div class="desk-actions">
-      <button class="btn btn-primary" type="submit" data-i18n="pg_run">Work it out</button>
-      <span class="desk-hint" data-i18n="pg_run_hint">Enter or a short pause also runs the pencil.</span>
+      <button class="btn btn-primary" type="submit" data-i18n="pg_run">Compute</button>
+      <span class="desk-hint" data-i18n="pg_run_hint">Press Enter or pause to recompute.</span>
     </div>
   </form>
 
@@ -238,18 +238,18 @@
   <div class="sec-head"><span class="sec-no">*</span><h2 class="sec-title">Reading the answers</h2></div>
   <div class="desk-grid">
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.5 C15.8 4.8 17.6 13 18.2 18.2 C18.8 23.4 17.2 31 12 30.4"/><path d="M7 18.2 H30"/><path d="M13 8.2 H22 M25 26.8 H31"/><path d="M27.4 24 l3.6 2.8 -3.6 2.6"/></g></svg></span><div><span class="pkg">Notation</span><span class="pkg-path">input grammar</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">f(x)</span><div><span class="pkg">Notation</span><span class="pkg-path">input grammar</span></div></div>
       <p>Write multiplication explicitly with <code>*</code>. Supported functions are <code>sin</code>, <code>cos</code>, <code>exp</code> and <code>ln</code>; powers take integer exponents. Decimal literals become exact rationals.</p>
       <ul class="api-dots"><li>x^3*sin(y)+exp(2*x)</li><li>3*x^2+cos(x)</li><li>ln(cos(exp(x)))</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 27.5 V8.5 H15 M29.5 27.5 V8.5 H21"/><path d="M6.5 27.5 H29.5"/><path d="M15.2 14.2 l5.6 4.4 M20.8 14.2 l-5.6 4.4 M18 12.4 v8.2"/><path d="M14.8 25 C17.2 22.2 19.6 22 22 25"/></g></svg></span><div><span class="pkg">Gröbner notes</span><span class="pkg-path">integer coefficients</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">k[x]</span><div><span class="pkg">Gröbner notes</span><span class="pkg-path">integer coefficients</span></div></div>
       <p>The basis table uses lexicographic order over the variable list you enter. Generators must have integer coefficients; separate them with semicolons and watch the variable order.</p>
       <ul class="api-dots"><li>x*y - 1; x - y</li><li>x^2 + y^2 - 1; x - y</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10.5" width="13" height="15" rx="1.4"/><path d="M10.2 10.5 V7.4 M13.5 10.5 V7.4 M16.8 10.5 V7.4 M10.2 25.5 V28.6 M13.5 25.5 V28.6 M16.8 25.5 V28.6"/><path d="M20 15.5 C23.6 15.2 26 16.4 28.6 18.4 C26.4 20.2 23.8 21 20 20.8"/><circle cx="26.2" cy="18.2" r="1.6"/><path d="M11 18.6 h5 M11 21.6 h3.4"/></g></svg></span><div><span class="pkg">Integer lowering</span><span class="pkg-path">VM · Wasm · ELF64</span></div></div>
-      <p>The codegen pencil accepts integer constants, <code>+</code>, <code>-</code>, <code>*</code> and non-negative powers of the listed variables. Integer values are comma separated; rational constants truncate toward zero.</p>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">IR</span><div><span class="pkg">Integer lowering</span><span class="pkg-path">VM · Wasm · ELF64</span></div></div>
+      <p>The codegen operation accepts integer constants, <code>+</code>, <code>-</code>, <code>*</code> and non-negative powers of the listed variables. Integer values are comma separated; rational constants truncate toward zero.</p>
       <ul class="api-dots"><li>x^2 + 2*y at 3,4</li></ul>
     </article>
   </div>

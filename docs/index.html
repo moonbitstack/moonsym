@@ -6,10 +6,10 @@
 <title>moonsym — a scratchpad that does the algebra</title>
 <meta name="description" content="moonsym is a symbolic computer algebra library in MoonBit: hash-consed expression DAG, e-graph rewriting, differentiation, integration, Taylor series, Gröbner bases, ODEs, symbolic matrices and sparse Jacobian codegen.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27%23cf4a34%27%20stroke-width=%276.4%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23dba23f%27%20stroke-width=%272.7%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%272.5%27%20fill=%27%232f2b26%27/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%20role=%27img%27%20aria-label=%27moonsym%20mark%27%3E%3Cdefs%3E%3ClinearGradient%20id=%27pen%27%20x1=%2710%27%20y1=%2710%27%20x2=%2754%27%20y2=%2754%27%20gradientUnits=%27userSpaceOnUse%27%3E%3Cstop%20offset=%270%27%20stop-color=%27%23b84532%27/%3E%3Cstop%20offset=%270.55%27%20stop-color=%27%23a23a2b%27/%3E%3Cstop%20offset=%271%27%20stop-color=%27%238c2f24%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d=%27M45.5%2013.5%20C38%207.6%2022.5%208%2015.8%2017.4%20C9.2%2026.7%2020.6%2032.2%2031.8%2033.2%20C43.4%2034.2%2051.8%2039.6%2046.4%2047.8%20C40%2057.4%2022.6%2056.6%2013.4%2049.6%27%20fill=%27none%27%20stroke=%27url(%23pen)%27%20stroke-width=%274.6%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Cpath%20d=%27M52%2019.2%20C48.8%2011.4%2038.6%205.8%2028.6%206.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M11.6%2054.4%20C21.8%2060.4%2039.4%2060.2%2051.2%2052.6%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.5%27%20stroke-linecap=%27round%27/%3E%3Cpath%20d=%27M50.2%207.4%20L55.4%2012.2%27%20fill=%27none%27%20stroke=%27%23b98a45%27%20stroke-width=%271.6%27%20stroke-linecap=%27round%27/%3E%3Ccircle%20cx=%2731.8%27%20cy=%2733.2%27%20r=%271.8%27%20fill=%27%233a332a%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Patrick+Hand&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/pages.css">
@@ -70,7 +70,7 @@
   <span class="hero-margin note-b" aria-hidden="true">e-graph saturated<br><svg width="68" height="30" viewBox="0 0 68 30"><path d="M4 8 C 22 9, 42 14, 58 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M58 24 l-10 -1 M58 24 l-2 -9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
   <div class="hero-copy">
     <p class="eyebrow"><span class="dash"></span><span data-i18n="eyebrow">WORKING SHEET 001 · EXACT SYMBOLIC ALGEBRA</span></p>
-    <h1>moonsym<svg class="h1-scribble" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true"><path d="M10 30 C 120 8, 250 40, 380 20 S 540 10, 590 26"/></svg></h1>
+    <h1>moonsym</h1>
     <p class="lede" data-i18n="hero_tagline">A scratchpad that does the algebra.</p>
     <p class="intro"><mark data-i18n="hero_lede">Exact notations, visible steps, and derivations you can run.</mark> <span data-i18n="hero_intro">Keep expressions as a hash-consed DAG, check rewrites by saturating an e-graph, then differentiate, integrate, expand Taylor series, build Gröbner bases and sparse Jacobians before lowering the same tree to integer IR, Wasm and ELF64.</span></p>
     <div class="actions">
@@ -100,42 +100,42 @@
   <p class="sec-sub" data-i18n="s1_sub">Each package owns one job, from the expression DAG down to an x86_64 object file.</p>
   <div class="desk-grid">
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 18 C18 14 17.6 10 17.2 6.8"/><path d="M18 18 C14 19.8 10.2 22.4 7.2 25.6"/><path d="M18 18 C22 19.8 25.8 22.4 28.8 25.6"/><circle cx="17.2" cy="6.2" r="2.2"/><circle cx="6.6" cy="26.4" r="2.2"/><circle cx="29.4" cy="26.4" r="2.2"/><circle cx="18" cy="18" r="2.4" fill="currentColor"/></g></svg></span><div><span class="pkg">@moonsym</span><span class="pkg-path">src/ · entry package</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">f(x)</span><div><span class="pkg">@moonsym</span><span class="pkg-path">src/ · entry package</span></div></div>
       <p>Convenience entry points for the arena, differentiation, integration, Taylor expansion and sparse Jacobians.</p>
       <ul class="api-dots"><li>arena</li><li>diff</li><li>integrate</li><li>taylor</li><li>sparse_jacobian</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10.5 C13.5 12 15.8 14.2 17 17.6"/><path d="M27 10.5 C22.8 12.2 20.6 14.4 19.4 17.6"/><path d="M18 20 C17.6 22.4 17.6 24.2 18 26.2"/><circle cx="8" cy="9.8" r="2.5"/><circle cx="28" cy="9.8" r="2.5"/><circle cx="18" cy="18.2" r="2.6"/><circle cx="18" cy="27.2" r="2.5"/><path d="M8 14.3 v4.2 M28 14.3 v3.4"/></g></svg></span><div><span class="pkg">@expr</span><span class="pkg-path">src/expr</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">DAG</span><div><span class="pkg">@expr</span><span class="pkg-path">src/expr</span></div></div>
       <p>Hash-consing arena, exact rational nodes, evaluation, canonical infix printer and e-graph equivalence.</p>
       <ul class="api-dots"><li>SymArena</li><li>ExprId</li><li>ExprNode</li><li>simplify_egraph_equiv</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 27.5 V8.5 H15 M29.5 27.5 V8.5 H21"/><path d="M6.5 27.5 H29.5"/><path d="M15.2 14.2 l5.6 4.4 M20.8 14.2 l-5.6 4.4 M18 12.4 v8.2"/><path d="M14.8 25 C17.2 22.2 19.6 22 22 25"/></g></svg></span><div><span class="pkg">@poly</span><span class="pkg-path">src/poly</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">k[x]</span><div><span class="pkg">@poly</span><span class="pkg-path">src/poly</span></div></div>
       <p>Multivariate polynomials with rational coefficients, multivariate division and Buchberger Gröbner bases.</p>
       <ul class="api-dots"><li>Poly</li><li>Term</li><li>reduce</li><li>groebner_buchberger</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.5 C15.8 4.8 17.6 13 18.2 18.2 C18.8 23.4 17.2 31 12 30.4"/><path d="M7 18.2 H30"/><path d="M13 8.2 H22 M25 26.8 H31"/><path d="M27.4 24 l3.6 2.8 -3.6 2.6"/></g></svg></span><div><span class="pkg">@cas</span><span class="pkg-path">src/cas</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">∂</span><div><span class="pkg">@cas</span><span class="pkg-path">src/cas</span></div></div>
       <p>Differentiation rules, antiderivative patterns, Taylor polynomials and SMT assumption checks.</p>
       <ul class="api-dots"><li>diff</li><li>integrate</li><li>taylor</li><li>check_assumption_sat</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8 V28.5 H31"/><path d="M7 19 C11 11 15 11 18.2 19 C21.4 27 25.4 27 29.6 16"/><path d="M7 24.2 C12 20.4 16.2 20.8 19.6 24 C23 27.2 26.4 26.8 29.2 23" stroke-dasharray="2.5 3"/></g></svg></span><div><span class="pkg">@ode</span><span class="pkg-path">src/ode</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">y″</span><div><span class="pkg">@ode</span><span class="pkg-path">src/ode</span></div></div>
       <p>Constant-coefficient linear ODE classification, initial-value evaluation and first-order solutions.</p>
       <ul class="api-dots"><li>OdeSolution</li><li>solve_second_order_const</li><li>eval_second_order_ivp</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7.5 H6.5 V28.5 H10 M26 7.5 H29.5 V28.5 H26"/><path d="M12.5 13.4 C15 11.6 17.4 12 18.4 14.6 M23.4 13.4 C22 12 20.6 12 19.6 13.4 M12.8 22.8 C14.6 24.8 17 25 18.4 22.2 M19.8 21.8 C21.4 25 23.8 24.8 25 22.4"/></g></svg></span><div><span class="pkg">@linalg</span><span class="pkg-path">src/linalg</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">det</span><div><span class="pkg">@linalg</span><span class="pkg-path">src/linalg</span></div></div>
       <p>Dense symbolic matrices, cofactor determinant expansion and characteristic polynomials.</p>
       <ul class="api-dots"><li>SymMat</li><li>det</li><li>char_poly</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="10.5" width="13" height="15" rx="1.4"/><path d="M10.2 10.5 V7.4 M13.5 10.5 V7.4 M16.8 10.5 V7.4 M10.2 25.5 V28.6 M13.5 25.5 V28.6 M16.8 25.5 V28.6"/><path d="M20 15.5 C23.6 15.2 26 16.4 28.6 18.4 C26.4 20.2 23.8 21 20 20.8"/><circle cx="26.2" cy="18.2" r="1.6"/><path d="M11 18.6 h5 M11 21.6 h3.4"/></g></svg></span><div><span class="pkg">@codegen</span><span class="pkg-path">src/codegen</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">IR</span><div><span class="pkg">@codegen</span><span class="pkg-path">src/codegen</span></div></div>
       <p>Common-subexpression programs, sparse Jacobian and upper-triangular Hessian structure, Int32 IR, Wasm and ELF64 lowering.</p>
       <ul class="api-dots"><li>cse</li><li>sparse_jacobian</li><li>sparse_hessian</li><li>lower_i32_to_wasm</li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5 H25 C26.6 6.5 27.5 7.4 27.5 9 V27 C27.5 28.6 26.6 29.5 25 29.5 H10 C8.4 29.5 7.5 28.6 7.5 27 V10"/><path d="M7.5 10 C7.5 8 8.6 6.5 10.4 6.5"/><path d="M12.2 18.4 l3.2 3.4 6.4 -7.4"/><path d="M12.4 26 H22.2"/></g></svg></span><div><span class="pkg">@laws</span><span class="pkg-path">src/laws</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">⊢</span><div><span class="pkg">@laws</span><span class="pkg-path">src/laws</span></div></div>
       <p>Five proved laws covering derivative degrees, polynomial products, CSE bounds, Taylor term counts and matrix sizes.</p>
       <ul class="api-dots"><li>law_diff_power_deg</li><li>law_poly_mul_deg</li><li>law_taylor_term_count</li></ul>
     </article>
@@ -228,21 +228,21 @@
 <div class="sketch-rule" aria-hidden="true"></div>
 
 <section class="section" id="keep-writing">
-  <div class="sec-head"><span class="sec-no" data-i18n="s5_no">05</span><h2 class="sec-title" data-i18n="s5_title">Keep writing</h2></div>
+  <div class="sec-head"><span class="sec-no" data-i18n="s5_no">05</span><h2 class="sec-title" data-i18n="s5_title">Continue the derivation</h2></div>
   <p class="sec-sub" data-i18n="s5_sub">Every block in the guide compiles, and its output is produced by the library itself.</p>
   <div class="desk-grid">
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.5 C15.8 4.8 17.6 13 18.2 18.2 C18.8 23.4 17.2 31 12 30.4"/><path d="M7 18.2 H30"/><path d="M13 8.2 H22 M25 26.8 H31"/><path d="M27.4 24 l3.6 2.8 -3.6 2.6"/></g></svg></span><div><span class="pkg">Guide</span><span class="pkg-path">docs/guide.html</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">§</span><div><span class="pkg">Guide</span><span class="pkg-path">docs/guide.html</span></div></div>
       <p>Chapters from the first expression to verified integer lowering, each with a compiling block and its real output.</p>
       <ul class="api-dots"><li><a href="guide.html">open guide</a></li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10.5 C13.5 12 15.8 14.2 17 17.6"/><path d="M27 10.5 C22.8 12.2 20.6 14.4 19.4 17.6"/><path d="M18 20 C17.6 22.4 17.6 24.2 18 26.2"/><circle cx="8" cy="9.8" r="2.5"/><circle cx="28" cy="9.8" r="2.5"/><circle cx="18" cy="18.2" r="2.6"/><circle cx="18" cy="27.2" r="2.5"/><path d="M8 14.3 v4.2 M28 14.3 v3.4"/></g></svg></span><div><span class="pkg">Derivation desk</span><span class="pkg-path">docs/playground.html</span></div></div>
-      <p>Write an expression, pick a pencil: differentiation, integrals, Taylor expansion, e-graph equivalence, Gröbner bases, sparse matrices and codegen all run live.</p>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">∂</span><div><span class="pkg">Derivation desk</span><span class="pkg-path">docs/playground.html</span></div></div>
+      <p>Write an expression and choose an operation: differentiation, integrals, Taylor expansion, e-graph equivalence, Gröbner bases, sparse matrices and codegen all run live.</p>
       <ul class="api-dots"><li><a href="playground.html">open desk</a></li></ul>
     </article>
     <article class="slip">
-      <div class="slip-top"><span class="slip-icon"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5 H25 C26.6 6.5 27.5 7.4 27.5 9 V27 C27.5 28.6 26.6 29.5 25 29.5 H10 C8.4 29.5 7.5 28.6 7.5 27 V10"/><path d="M7.5 10 C7.5 8 8.6 6.5 10.4 6.5"/><path d="M12.2 18.4 l3.2 3.4 6.4 -7.4"/><path d="M12.4 26 H22.2"/></g></svg></span><div><span class="pkg">API reference</span><span class="pkg-path">docs/api.html</span></div></div>
+      <div class="slip-top"><span class="slip-sigil" aria-hidden="true">≡</span><div><span class="pkg">API reference</span><span class="pkg-path">docs/api.html</span></div></div>
       <p>Every public type, method and function of all packages, grouped by package and sorted by name.</p>
       <ul class="api-dots"><li><a href="api.html">open API</a></li></ul>
     </article>

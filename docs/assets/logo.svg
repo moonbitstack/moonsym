@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonsym mark">
   <defs>
-    <linearGradient id="ribbon" x1="8" y1="10" x2="56" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#e2684b"/>
-      <stop offset="0.55" stop-color="#cf4a34"/>
-      <stop offset="1" stop-color="#b83a2a"/>
+    <linearGradient id="pen" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b84532"/>
+      <stop offset="0.55" stop-color="#a23a2b"/>
+      <stop offset="1" stop-color="#8c2f24"/>
     </linearGradient>
   </defs>
-  <path d="M45.5 13.5 C38 7.6 22.5 8 15.8 17.4 C9.2 26.7 20.6 32.2 31.8 33.2 C43.4 34.2 51.8 39.6 46.4 47.8 C40 57.4 22.6 56.6 13.4 49.6" fill="none" stroke="url(#ribbon)" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M52 19.2 C48.8 11.4 38.6 5.8 28.6 6.6" fill="none" stroke="#dba23f" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M11.6 54.4 C21.8 60.4 39.4 60.2 51.2 52.6" fill="none" stroke="#dba23f" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M50.2 7.4 L55.4 12.2" fill="none" stroke="#dba23f" stroke-width="2.7" stroke-linecap="round"/>
-  <circle cx="31.8" cy="33.2" r="2.5" fill="#2f2b26"/>
+  <path d="M45.5 13.5 C38 7.6 22.5 8 15.8 17.4 C9.2 26.7 20.6 32.2 31.8 33.2 C43.4 34.2 51.8 39.6 46.4 47.8 C40 57.4 22.6 56.6 13.4 49.6" fill="none" stroke="url(#pen)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M52 19.2 C48.8 11.4 38.6 5.8 28.6 6.6" fill="none" stroke="#b98a45" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M11.6 54.4 C21.8 60.4 39.4 60.2 51.2 52.6" fill="none" stroke="#b98a45" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M50.2 7.4 L55.4 12.2" fill="none" stroke="#b98a45" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="31.8" cy="33.2" r="1.8" fill="#3a332a"/>
 </svg>

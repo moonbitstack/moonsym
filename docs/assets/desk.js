@@ -1,6 +1,6 @@
 /* The derivation desk: interactive playground backed by the compiled engine. */
 
-import { t, getLang, loadEngine, envelope, esc, prettyNumber } from "./shared.js";
+import { t, getLang, loadEngine, engineUnavailable, envelope, esc, prettyNumber } from "./shared.js";
 
 /* ---------- playground: the derivation desk ---------- */
 
@@ -255,7 +255,7 @@ export function initPlayground() {
       if (err && err.message && /Failed to fetch|dynamically imported|import/i.test(String(err.message))) {
         engineFailed(err);
       }
-      const missing = !enginePromise || engineError;
+      const missing = engineUnavailable();
       if (resultBody) {
         if (missing) {
           resultBody.innerHTML = `<p class="quiet">${esc(t("pg_engine_missing"))}</p>`;

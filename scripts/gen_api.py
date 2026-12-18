@@ -116,7 +116,7 @@ def page(title: str, description: str, active: str, main: str, extra_scripts: st
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Patrick+Hand&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Kalam:wght@300;400;700&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/base.css">
 <link rel="stylesheet" href="assets/home.css">
 <link rel="stylesheet" href="assets/pages.css">
@@ -438,7 +438,7 @@ def build():
   <div class="api-body">
     <div class="api-intro">
       <p class="eyebrow"><span class="dash"></span>REFERENCE · ALL PACKAGES</p>
-      <h1 style="font-family: var(--font-display); font-weight: 700; font-size: clamp(2.7rem, 6vw, 4.1rem); line-height: 0.95; margin: 2px 0 6px;">API reference</h1>
+      <h1 style="font-family: var(--font-display); font-weight: 600; font-size: clamp(2.7rem, 6vw, 4.1rem); line-height: 1.02; margin: 2px 0 6px;">API reference</h1>
       <p class="sec-sub">Generated from each package's <code>pkg.generated.mbti</code> and the <code>///</code> comments in its source. Every public value, type and method is listed once.</p>
     </div>
 {chr(10).join(pkg_sections)}
