@@ -295,9 +295,13 @@ a {
 }
 
 .brand img {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: block;
+}
+
+html[data-theme="dark"] .brand img {
+  filter: brightness(1.16) saturate(1.04);
 }
 
 .brand .wordmark {
