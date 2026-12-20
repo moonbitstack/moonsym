@@ -145,6 +145,10 @@ test "readme_odes" {
 - [Derivation Desk](https://moonbitstack.github.io/moonsym/playground.html) — interactive symbolic algebra running in the browser.
 - [API reference](https://moonbitstack.github.io/moonsym/api.html) — every public value, type and method of all packages.
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `moon prove src/laws` formal invariants, `scripts/verify_sym_ref.py`, `moon test` conformance suite.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
