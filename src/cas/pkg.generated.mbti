@@ -2,21 +2,48 @@
 package "moonbitstack/moonsym/cas"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonsym/expr",
+  "moonbitstack/moonsym/poly",
 }
 
 // Values
 pub fn check_assumption_sat(String) -> Bool
 
+pub fn definite_integrate(@expr.SymArena, @expr.ExprId, String, Double, Double) -> Double?
+
 pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
 
 pub fn integrate(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn integrate_expr(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn integrate_rational(@expr.SymArena, @poly.Poly, @poly.Poly, String) -> @expr.ExprId?
+
+pub fn laurent(@expr.SymArena, @expr.ExprId, String, Double, Int32, pole_order? : Int32) -> Array[(Int32, Double)]
+
+pub fn limit(@expr.SymArena, @expr.ExprId, String, Double, dir? : LimitDir) -> LimitValue
+
+pub fn residue(@expr.SymArena, @expr.ExprId, String, Double, pole_order? : Int32) -> Double
 
 pub fn taylor(@expr.SymArena, @expr.ExprId, String, Double, Int32) -> @expr.ExprId
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum LimitDir {
+  Both
+  Right
+  Left
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LimitValue {
+  Finite(Double)
+  PosInf
+  NegInf
+}
 
 // Type aliases
 

@@ -25,6 +25,14 @@ pub(all) enum ExprNode {
   Cos(ExprId)
   Exp(ExprId)
   Ln(ExprId)
+  Sinh(ExprId)
+  Cosh(ExprId)
+  Tanh(ExprId)
+  Asin(ExprId)
+  Acos(ExprId)
+  Atan(ExprId)
+  Abs(ExprId)
+  Piecewise(Array[(ExprId, ExprId)])
 }
 
 ///|
@@ -269,6 +277,79 @@ pub fn SymArena::ln(self : SymArena, a : ExprId) -> ExprId {
 }
 
 ///|
+/// Builds `sinh(a)`; `sinh(0)` folds to zero.
+pub fn SymArena::sinh(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_zero(a) {
+    return self.int(0L)
+  }
+  self.intern(ExprNode::Sinh(a))
+}
+
+///|
+/// Builds `cosh(a)`; `cosh(0)` folds to one.
+pub fn SymArena::cosh(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_zero(a) {
+    return self.int(1L)
+  }
+  self.intern(ExprNode::Cosh(a))
+}
+
+///|
+/// Builds `tanh(a)`; `tanh(0)` folds to zero.
+pub fn SymArena::tanh(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_zero(a) {
+    return self.int(0L)
+  }
+  self.intern(ExprNode::Tanh(a))
+}
+
+///|
+/// Builds `asin(a)`; `asin(0)` folds to zero.
+pub fn SymArena::asin(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_zero(a) {
+    return self.int(0L)
+  }
+  self.intern(ExprNode::Asin(a))
+}
+
+///|
+/// Builds `acos(a)`; `acos(1)` folds to zero.
+pub fn SymArena::acos(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_one(a) {
+    return self.int(0L)
+  }
+  self.intern(ExprNode::Acos(a))
+}
+
+///|
+/// Builds `atan(a)`; `atan(0)` folds to zero.
+pub fn SymArena::atan(self : SymArena, a : ExprId) -> ExprId {
+  if self.is_zero(a) {
+    return self.int(0L)
+  }
+  self.intern(ExprNode::Atan(a))
+}
+
+///|
+/// Builds `abs(a)`, folding rational constants eagerly.
+pub fn SymArena::abs(self : SymArena, a : ExprId) -> ExprId {
+  match self.node(a) {
+    Rat(n, d) => self.rat(if n < 0L { -n } else { n }, d)
+    _ => self.intern(ExprNode::Abs(a))
+  }
+}
+
+///|
+/// Builds a piecewise expression from `(value, condition)` branches.
+/// A branch matches when its condition evaluates strictly positive (`cond > 0`).
+pub fn SymArena::piecewise(
+  self : SymArena,
+  branches : Array[(ExprId, ExprId)],
+) -> ExprId {
+  self.intern(ExprNode::Piecewise(branches))
+}
+
+///|
 /// Evaluates `id` under `env`.
 /// 
 /// Symbols missing from `env` evaluate to `0.0`; rationals and functions use
@@ -300,6 +381,36 @@ pub fn SymArena::eval(
     Cos(x) => @math.cos(self.eval(x, env))
     Exp(x) => @math.exp(self.eval(x, env))
     Ln(x) => @math.ln(self.eval(x, env))
+    Sinh(x) => {
+      let v = self.eval(x, env)
+      (@math.exp(v) - @math.exp(-v)) * 0.5
+    }
+    Cosh(x) => {
+      let v = self.eval(x, env)
+      (@math.exp(v) + @math.exp(-v)) * 0.5
+    }
+    Tanh(x) => {
+      let v = self.eval(x, env)
+      let ep = @math.exp(v)
+      let en = @math.exp(-v)
+      (ep - en) / (ep + en)
+    }
+    Asin(x) => @math.asin(self.eval(x, env))
+    Acos(x) => @math.acos(self.eval(x, env))
+    Atan(x) => @math.atan(self.eval(x, env))
+    Abs(x) => self.eval(x, env).abs()
+    Piecewise(branches) => {
+      for br in branches {
+        if self.eval(br.1, env) > 0.0 {
+          return self.eval(br.0, env)
+        }
+      }
+      if branches.length() > 0 {
+        self.eval(branches[branches.length() - 1].0, env)
+      } else {
+        0.0
+      }
+    }
   }
 }
 
@@ -322,6 +433,19 @@ pub fn SymArena::to_infix(self : SymArena, id : ExprId) -> String {
     Cos(x) => "cos(\{self.to_infix(x)})"
     Exp(x) => "exp(\{self.to_infix(x)})"
     Ln(x) => "ln(\{self.to_infix(x)})"
+    Sinh(x) => "sinh(\{self.to_infix(x)})"
+    Cosh(x) => "cosh(\{self.to_infix(x)})"
+    Tanh(x) => "tanh(\{self.to_infix(x)})"
+    Asin(x) => "asin(\{self.to_infix(x)})"
+    Acos(x) => "acos(\{self.to_infix(x)})"
+    Atan(x) => "atan(\{self.to_infix(x)})"
+    Abs(x) => "abs(\{self.to_infix(x)})"
+    Piecewise(branches) => {
+      let parts = branches.map(fn(b) {
+        "(\{self.to_infix(b.0)}, \{self.to_infix(b.1)})"
+      })
+      "piecewise(" + parts.join(", ") + ")"
+    }
   }
 }
 

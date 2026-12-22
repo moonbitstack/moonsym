@@ -125,10 +125,12 @@ test "integration reports unsupported shapes as none" {
   let x = a.sym("x")
   let y = a.sym("y")
   assert_true(@cas.integrate(a, a.sin(a.pow(x, 2)), "x") is None)
-  assert_true(@cas.integrate(a, a.mul(x, y), "x") is None)
-  assert_true(@cas.integrate(a, a.cos(a.add(x, a.int(1L))), "x") is None)
-  assert_true(@cas.integrate(a, a.exp(a.mul(a.int(2L), x)), "x") is None)
+  assert_true(@cas.integrate(a, a.exp(a.pow(x, 2)), "x") is None)
   assert_true(@cas.integrate(a, a.add(x, a.sin(a.pow(x, 2))), "x") is None)
+  // Linear substitution and constant-factor products now integrate directly.
+  assert_true(@cas.integrate(a, a.mul(x, y), "x") is Some(_))
+  assert_true(@cas.integrate(a, a.cos(a.add(x, a.int(1L))), "x") is Some(_))
+  assert_true(@cas.integrate(a, a.exp(a.mul(a.int(2L), x)), "x") is Some(_))
 }
 
 ///|

@@ -37,7 +37,23 @@ pub fn cse(arena : @expr.SymArena, roots : Array[@expr.ExprId]) -> CseProgram {
         for x in xs {
           visit(x)
         }
-      Pow(b, _) | Sin(b) | Cos(b) | Exp(b) | Ln(b) => visit(b)
+      Pow(b, _)
+      | Sin(b)
+      | Cos(b)
+      | Exp(b)
+      | Ln(b)
+      | Sinh(b)
+      | Cosh(b)
+      | Tanh(b)
+      | Asin(b)
+      | Acos(b)
+      | Atan(b)
+      | Abs(b) => visit(b)
+      Piecewise(branches) =>
+        for br in branches {
+          visit(br.0)
+          visit(br.1)
+        }
       Rat(_, _) | Sym(_) => ()
     }
     temps.push((id, node))

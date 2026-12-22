@@ -7,9 +7,21 @@ import {
 }
 
 // Values
+pub fn bareiss_det(@expr.SymArena, SymMat) -> @expr.ExprId
+
 pub fn char_poly(@expr.SymArena, SymMat, String) -> @expr.ExprId
 
 pub fn det(@expr.SymArena, SymMat) -> @expr.ExprId
+
+pub fn eigenvalues_exact(@expr.SymArena, SymMat) -> Array[Double]
+
+pub fn inv(@expr.SymArena, SymMat) -> SymMat?
+
+pub fn nullspace(@expr.SymArena, SymMat) -> Array[Array[@expr.ExprId]]
+
+pub fn rref(@expr.SymArena, SymMat) -> (SymMat, Array[Int32])?
+
+pub fn solve_linear(@expr.SymArena, SymMat, Array[@expr.ExprId]) -> Array[@expr.ExprId]?
 
 // Errors
 

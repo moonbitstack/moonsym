@@ -35,6 +35,19 @@ fn format_node_rhs(
     Cos(b) => "cos(" + node_reference(index, b) + ")"
     Exp(b) => "exp(" + node_reference(index, b) + ")"
     Ln(b) => "ln(" + node_reference(index, b) + ")"
+    Sinh(b) => "sinh(" + node_reference(index, b) + ")"
+    Cosh(b) => "cosh(" + node_reference(index, b) + ")"
+    Tanh(b) => "tanh(" + node_reference(index, b) + ")"
+    Asin(b) => "asin(" + node_reference(index, b) + ")"
+    Acos(b) => "acos(" + node_reference(index, b) + ")"
+    Atan(b) => "atan(" + node_reference(index, b) + ")"
+    Abs(b) => "abs(" + node_reference(index, b) + ")"
+    Piecewise(branches) => {
+      let parts = branches.map(fn(br) {
+        node_reference(index, br.0) + " if " + node_reference(index, br.1)
+      })
+      "piecewise(" + parts.join(", ") + ")"
+    }
   }
 }
 

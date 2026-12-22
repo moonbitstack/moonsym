@@ -7,17 +7,47 @@ import {
 }
 
 // Values
+pub fn biharmonic(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
+
+pub fn conservation_residual(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> @expr.ExprId
+
+pub fn curl(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> Array[@expr.ExprId]
+
+pub fn div(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> @expr.ExprId
+
 pub fn eval_second_order_ivp(OdeSolution, Double, Double, Double) -> Double
 
 pub fn format_expr(@expr.SymArena, @expr.ExprId) -> String
 
+pub fn grad(@expr.SymArena, @expr.ExprId, Array[String]) -> Array[@expr.ExprId]
+
+pub fn is_exact(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> Bool
+
+pub fn laplacian(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
+
+pub fn solve_bernoulli(Double, Double, Int32) -> OdeSolution
+
+pub fn solve_exact(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> @expr.ExprId?
+
 pub fn solve_first_order_linear(Double, Double) -> OdeSolution
 
+pub fn solve_laplace_system(Double, Double, Double, Double, Double, Double, Double) -> (Double, Double)
+
+pub fn solve_nth_order_const(Array[Double]) -> NthOrderSolution
+
 pub fn solve_second_order_const(Double, Double, Double) -> OdeSolution
+
+pub fn solve_separable(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> (@expr.ExprId, @expr.ExprId)?
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub struct NthOrderSolution {
+  real_roots : Array[Double]
+  description : String
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum OdeSolution {
   RealDistinct(r1~ : Double, r2~ : Double)

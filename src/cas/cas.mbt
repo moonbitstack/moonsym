@@ -1,8 +1,8 @@
 ///|
 /// Differentiates `id` with respect to the variable `v`.
 /// 
-/// Applies the sum, product, power, trigonometric, exponential and logarithm
-/// rules and returns a simplified expression tree.
+/// Applies the sum, product, power, trigonometric, hyperbolic, inverse
+/// trigonometric, exponential, logarithm, absolute-value and piecewise rules.
 pub fn diff(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -51,96 +51,54 @@ pub fn diff(
       arena.mul(arena.mul(arena.int(-1L), arena.sin(u)), diff(arena, u, v))
     Exp(u) => arena.mul(arena.exp(u), diff(arena, u, v))
     Ln(u) => arena.mul(arena.pow(u, -1), diff(arena, u, v))
+    Sinh(u) => arena.mul(arena.cosh(u), diff(arena, u, v))
+    Cosh(u) => arena.mul(arena.sinh(u), diff(arena, u, v))
+    Tanh(u) => {
+      let sech2 = arena.sub(arena.int(1L), arena.pow(arena.tanh(u), 2))
+      arena.mul(sech2, diff(arena, u, v))
+    }
+    Asin(u) => {
+      let one_m_u2 = arena.sub(arena.int(1L), arena.pow(u, 2))
+      arena.mul(
+        arena.exp(arena.mul(arena.rat(-1L, 2L), arena.ln(one_m_u2))),
+        diff(arena, u, v),
+      )
+    }
+    Acos(u) => {
+      let one_m_u2 = arena.sub(arena.int(1L), arena.pow(u, 2))
+      arena.mul(
+        arena.mul(
+          arena.int(-1L),
+          arena.exp(arena.mul(arena.rat(-1L, 2L), arena.ln(one_m_u2))),
+        ),
+        diff(arena, u, v),
+      )
+    }
+    Atan(u) => {
+      let denom = arena.add(arena.int(1L), arena.pow(u, 2))
+      arena.mul(arena.pow(denom, -1), diff(arena, u, v))
+    }
+    Abs(u) => {
+      let sign = arena.mul(u, arena.pow(arena.abs(u), -1))
+      arena.mul(sign, diff(arena, u, v))
+    }
+    Piecewise(branches) =>
+      arena.piecewise(branches.map(fn(br) { (diff(arena, br.0, v), br.1) }))
   }
 }
 
 ///|
 /// Computes an antiderivative of `id` with respect to `v`.
 /// 
-/// Covers constants, single symbols, sums, constant multiples and the basic
-/// power, trigonometric, exponential and logarithm patterns. Returns `None`
-/// when no rule applies.
+/// Delegates to `integrate_expr` in `integrate.mbt`, supporting constants,
+/// powers, trigonometric/hyperbolic/exponential/logarithm forms, rational
+/// partial-fraction integration, integration by parts, and linear substitution.
 pub fn integrate(
   arena : @expr.SymArena,
   id : @expr.ExprId,
   v : String,
 ) -> @expr.ExprId? {
-  match arena.node(id) {
-    Rat(_, _) => Some(arena.mul(id, arena.sym(v)))
-    Sym(name) =>
-      if name == v {
-        Some(arena.mul(arena.rat(1L, 2L), arena.pow(arena.sym(v), 2)))
-      } else {
-        Some(arena.mul(id, arena.sym(v)))
-      }
-    Add(xs) => {
-      let mut acc = arena.int(0L)
-      for x in xs {
-        match integrate(arena, x, v) {
-          Some(ix) => acc = arena.add(acc, ix)
-          None => return None
-        }
-      }
-      Some(acc)
-    }
-    Mul(xs) => {
-      // Handle constant * integratable(v)
-      let mut const_part = arena.int(1L)
-      let non_const : Array[@expr.ExprId] = []
-      for x in xs {
-        match arena.node(x) {
-          Rat(_, _) => const_part = arena.mul(const_part, x)
-          _ => non_const.push(x)
-        }
-      }
-      if non_const.length() == 0 {
-        Some(arena.mul(const_part, arena.sym(v)))
-      } else if non_const.length() == 1 {
-        match integrate(arena, non_const[0], v) {
-          Some(ix) => Some(arena.mul(const_part, ix))
-          None => None
-        }
-      } else {
-        None
-      }
-    }
-    Pow(base, exp) =>
-      match arena.node(base) {
-        Sym(name) =>
-          if name == v {
-            if exp == -1 {
-              Some(arena.ln(base))
-            } else {
-              let np = exp + 1
-              Some(arena.mul(arena.rat(1L, np.to_int64()), arena.pow(base, np)))
-            }
-          } else {
-            Some(arena.mul(id, arena.sym(v)))
-          }
-        _ => None
-      }
-    Sin(u) =>
-      match arena.node(u) {
-        Sym(name) =>
-          if name == v {
-            Some(arena.mul(arena.int(-1L), arena.cos(u)))
-          } else {
-            None
-          }
-        _ => None
-      }
-    Cos(u) =>
-      match arena.node(u) {
-        Sym(name) => if name == v { Some(arena.sin(u)) } else { None }
-        _ => None
-      }
-    Exp(u) =>
-      match arena.node(u) {
-        Sym(name) => if name == v { Some(arena.exp(u)) } else { None }
-        _ => None
-      }
-    _ => None
-  }
+  integrate_expr(arena, id, v)
 }
 
 ///|
@@ -165,7 +123,6 @@ pub fn taylor(
       fact = fact * k.to_int64()
     }
     let val = arena.eval(cur, env)
-    // Round to nearest 1e-9 rational if integer, else scale by 1_000_000
     let coeff = if (val - val.round()).abs() < 1.0e-12 {
       arena.rat(val.round().to_int64(), fact)
     } else {

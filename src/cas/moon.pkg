@@ -1,5 +1,6 @@
 import {
   "moonbitstack/moonsym/expr",
+  "moonbitstack/moonsym/poly",
   "moonbitstack/moonsmt",
 }
 

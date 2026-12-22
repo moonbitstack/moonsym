@@ -6,11 +6,45 @@ import {
 }
 
 // Values
+pub fn apart(Poly, Poly, String) -> (Poly, Array[PartialFractionTerm])
+
+pub fn factor(Poly, String) -> Array[Poly]
+
+pub fn factor_uni(Poly, String) -> (Int64, Int64, Array[Poly])
+
+pub fn groebner(Array[Poly], Array[String], order? : MonomialOrder) -> Array[Poly]
+
 pub fn groebner_buchberger(Array[Poly], Array[String]) -> Array[Poly]
+
+pub fn groebner_f4(Array[Poly], Array[String], order? : MonomialOrder) -> Array[Poly]
+
+pub fn poly_gcd(Poly, Poly, String) -> Poly
+
+pub fn resultant(Poly, Poly, String) -> Int64
+
+pub fn sqf_list(Poly, String) -> Array[(Poly, Int32)]
+
+pub fn together(RationalFunc, RationalFunc) -> RationalFunc
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum MonomialOrder {
+  Lex
+  Grlex
+  Grevlex
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PartialFractionTerm {
+  num : Int64
+  den : Int64
+  root_num : Int64
+  root_den : Int64
+  power : Int32
+}
+
 #derive(Eq, @debug.Debug)
 pub struct Poly {
   terms : Array[Term]
@@ -24,6 +58,12 @@ pub fn Poly::reduce(Self, Array[Self], Array[String]) -> Self
 pub fn Poly::sub(Self, Self) -> Self
 pub fn Poly::var_sym(String) -> Self
 pub fn Poly::zero() -> Self
+
+#derive(Eq, @debug.Debug)
+pub struct RationalFunc {
+  num : Poly
+  den : Poly
+}
 
 #derive(Eq, @debug.Debug)
 pub struct Term {

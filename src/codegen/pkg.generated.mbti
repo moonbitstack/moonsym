@@ -8,9 +8,19 @@ import {
 }
 
 // Values
+pub fn compile_float_tape(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> FloatTape
+
 pub fn cse(@expr.SymArena, Array[@expr.ExprId]) -> CseProgram
 
+pub fn eval_grad(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Double]) -> Array[Double]
+
+pub fn eval_hvp(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Double], ArrayView[Double]) -> Array[Double]
+
 pub fn eval_i32_vm(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Int32], opt? : Bool) -> Int32 raise
+
+pub fn eval_sparse_jacobian(@expr.SymArena, Array[SparseEntry], Array[String], ArrayView[Double]) -> Array[Double]
+
+pub fn lower_f64_to_ir(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> @ir.Module raise @ir.Refused
 
 pub fn lower_i32_to_elf64(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
 
@@ -30,6 +40,40 @@ pub struct CseProgram {
   temps : Array[(@expr.ExprId, @expr.ExprNode)]
   outputs : Array[@expr.ExprId]
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FloatOp {
+  LoadConst(val~ : Double)
+  LoadParam(idx~ : Int32)
+  Add(a~ : Int32, b~ : Int32)
+  Mul(a~ : Int32, b~ : Int32)
+  Pow(a~ : Int32, exp~ : Int32)
+  Sin(a~ : Int32)
+  Cos(a~ : Int32)
+  Exp(a~ : Int32)
+  Ln(a~ : Int32)
+  Sinh(a~ : Int32)
+  Cosh(a~ : Int32)
+  Tanh(a~ : Int32)
+  Asin(a~ : Int32)
+  Acos(a~ : Int32)
+  Atan(a~ : Int32)
+  Abs(a~ : Int32)
+  Select(val~ : Int32, cond~ : Int32, fallback~ : Int32)
+}
+
+pub struct FloatTape {
+  ops : Array[FloatOp]
+  outputs : Array[Int32]
+  num_params : Int32
+}
+pub fn FloatTape::eval(Self, ArrayView[Double]) -> Array[Double]
+pub fn FloatTape::eval_into(Self, ArrayView[Double], FloatWorkspace, Array[Double]) -> Unit
+
+pub struct FloatWorkspace {
+  regs : Array[Double]
+}
+pub fn FloatWorkspace::for_tape(FloatTape) -> Self
 
 #derive(Eq, @debug.Debug)
 pub struct SparseEntry {

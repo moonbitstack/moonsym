@@ -135,7 +135,18 @@ fn expr_to_poly(
           Err(e) => Err(e)
         }
       }
-    Sin(_) | Cos(_) | Exp(_) | Ln(_) =>
+    Sin(_)
+    | Cos(_)
+    | Exp(_)
+    | Ln(_)
+    | Sinh(_)
+    | Cosh(_)
+    | Tanh(_)
+    | Asin(_)
+    | Acos(_)
+    | Atan(_)
+    | Abs(_)
+    | Piecewise(_) =>
       Err("not a polynomial; use +, -, *, ^ with integer constants")
   }
 }

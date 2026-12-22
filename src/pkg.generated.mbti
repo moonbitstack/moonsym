@@ -2,6 +2,7 @@
 package "moonbitstack/moonsym"
 
 import {
+  "moonbitstack/moonsym/cas",
   "moonbitstack/moonsym/codegen",
   "moonbitstack/moonsym/expr",
 }
@@ -11,7 +12,17 @@ pub fn arena() -> @expr.SymArena
 
 pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
 
+pub fn float_tape(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> @codegen.FloatTape
+
 pub fn integrate(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn laplacian(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
+
+pub fn limit(@expr.SymArena, @expr.ExprId, String, Double, dir? : @cas.LimitDir) -> @cas.LimitValue
+
+pub fn parse(@expr.SymArena, StringView) -> @expr.ExprId raise @expr.SymError
+
+pub fn simplify(@expr.SymArena, @expr.ExprId, custom_rules? : Array[@expr.RewriteRule]) -> @expr.ExprId
 
 pub fn sparse_jacobian(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> Array[@codegen.SparseEntry]
 

@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moonsym/expr",
   "moonbitstack/moonsym/cas",
   "moonbitstack/moonir/ir",
