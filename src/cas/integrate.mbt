@@ -325,7 +325,10 @@ pub fn integrate_expr(
   id : @expr.ExprId,
   v : String,
 ) -> @expr.ExprId? {
-  integrate_expr_depth(arena, id, v, 6)
+  match integrate_expr_depth(arena, id, v, 6) {
+    Some(res) => Some(res)
+    None => risch_lite(arena, id, v)
+  }
 }
 
 ///|

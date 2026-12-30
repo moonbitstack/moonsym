@@ -189,3 +189,110 @@ test "SMT assumption checks report sat and unsat" {
   )
   assert_false(@cas.check_assumption_sat("(not valid s-expression"))
 }
+
+///|
+test "risch_lite integrates log-derivative, exp-trig, pow-ln and quadratics" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  let env : Map[String, Double] = Map([("x", 1.3)])
+
+  // 2*x / (x^2 + 1) -> ln(|x^2 + 1|)
+  let f1 = a.mul(a.mul(a.int(2L), x), a.pow(a.add(a.pow(x, 2), a.int(1L)), -1))
+  let i1 = @cas.risch_lite(a, f1, "x").unwrap()
+  assert_true(
+    close_cas(a.eval(@cas.diff(a, i1, "x"), env), a.eval(f1, env), tol=1.0e-6),
+  )
+
+  // 1 / (x^2 + 4) -> (1/2) * atan(x/2)
+  let f2 = a.pow(a.add(a.pow(x, 2), a.int(4L)), -1)
+  let i2 = @cas.risch_lite(a, f2, "x").unwrap()
+  assert_true(
+    close_cas(a.eval(@cas.diff(a, i2, "x"), env), a.eval(f2, env), tol=1.0e-6),
+  )
+
+  // exp(2*x) * sin(3*x)
+  let f3 = a.mul(a.exp(a.mul(a.int(2L), x)), a.sin(a.mul(a.int(3L), x)))
+  let i3 = @cas.risch_lite(a, f3, "x").unwrap()
+  assert_true(
+    close_cas(a.eval(@cas.diff(a, i3, "x"), env), a.eval(f3, env), tol=1.0e-5),
+  )
+
+  // x * ln(x)
+  let f4 = a.mul(x, a.ln(x))
+  let i4 = @cas.risch_lite(a, f4, "x").unwrap()
+  assert_true(
+    close_cas(a.eval(@cas.diff(a, i4, "x"), env), a.eval(f4, env), tol=1.0e-6),
+  )
+
+  // 2*x * exp(x^2)
+  let f5 = a.mul(a.mul(a.int(2L), x), a.exp(a.pow(x, 2)))
+  let i5 = @cas.risch_lite(a, f5, "x").unwrap()
+  assert_true(
+    close_cas(a.eval(@cas.diff(a, i5, "x"), env), a.eval(f5, env), tol=1.0e-5),
+  )
+}
+
+///|
+test "gruntz mrv, limit_inf, laurent_exact and residue_exact" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+
+  // MRV of x + exp(x) is [exp(x)]
+  let e_mrv = @cas.mrv(a, a.add(x, a.exp(x)), "x")
+  assert_eq(e_mrv, [a.exp(x)])
+
+  // lim_{x->inf} (ln(exp(x) + 1) - x) = 0
+  let log_tower = a.sub(a.ln(a.add(a.exp(x), a.int(1L))), x)
+  match @cas.limit_inf(a, log_tower, "x") {
+    Some(Exact(e)) => assert_true(a.is_zero(e))
+    _ => assert_true(false)
+  }
+
+  // lim_{x->inf} (3*x^2 + 1) / (2*x^2 - 5) = 3/2
+  let num = a.add(a.mul(a.int(3L), a.pow(x, 2)), a.int(1L))
+  let den = a.sub(a.mul(a.int(2L), a.pow(x, 2)), a.int(5L))
+  match @cas.limit_inf(a, a.mul(num, a.pow(den, -1)), "x") {
+    Some(Exact(e)) => assert_true(close_cas(a.eval(e, Map([])), 1.5))
+    _ => assert_true(false)
+  }
+
+  // Res_{x=0} (1/x + 3) = 1
+  let pole_expr = a.add(a.pow(x, -1), a.int(3L))
+  let res = @cas.residue_exact(a, pole_expr, "x", a.int(0L))
+  assert_true(close_cas(a.eval(res, Map([])), 1.0))
+  let lau = @cas.laurent_exact(a, pole_expr, "x", a.int(0L), 0)
+  assert_true(lau.length() >= 1)
+}
+
+///|
+test "special functions, Legendre ODE residual and orthogonality" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+
+  // Chebyshev U_2(x) = 4x^2 - 1
+  let u2 = @cas.chebyshev_u(a, 2, x)
+  assert_true(close_cas(a.eval(u2, Map([("x", 0.5)])), 0.0))
+  assert_true(close_cas(a.eval(u2, Map([("x", 1.0)])), 3.0))
+
+  // Legendre ODE residual vanishes identically for n = 2, 3
+  for n in [2, 3] {
+    let r = @cas.legendre_ode_residual(a, n, "x")
+    for xv in [-0.7, 0.0, 0.4, 0.9] {
+      assert_true(close_cas(a.eval(r, Map([("x", xv)])), 0.0, tol=1.0e-6))
+    }
+  }
+
+  // Orthogonality: ∫_{-1}^{1} P_1(x) P_2(x) dx == 0
+  let p1 = @cas.legendre_p(a, 1, x)
+  let p2 = @cas.legendre_p(a, 2, x)
+  assert_true(
+    close_cas(@cas.ortho_inner(a, p1, p2, "x", -1.0, 1.0), 0.0, tol=1.0e-5),
+  )
+
+  // Bessel J_0(0) = 1, J_1(0) = 0, Gamma(5) = 24, digamma(1) ≈ -0.57721566
+  assert_true(close_cas(@cas.bessel_j_approx(0, 0.0), 1.0))
+  assert_true(close_cas(@cas.bessel_j_approx(1, 0.0), 0.0))
+  assert_true(close_cas(@cas.gamma_approx(5.0), 24.0, tol=1.0e-5))
+  assert_true(close_cas(@cas.digamma_approx(1.0), -0.5772156649, tol=1.0e-5))
+  assert_true(@cas.dirac_delta_approx(0.0, eps=0.01) > 50.0)
+}

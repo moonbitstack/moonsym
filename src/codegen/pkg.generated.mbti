@@ -26,6 +26,8 @@ pub fn eval_i32_vm(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Int32]
 
 pub fn eval_sparse_jacobian(@expr.SymArena, Array[SparseEntry], Array[String], ArrayView[Double]) -> Array[Double]
 
+pub fn flop_count(@expr.SymArena, @expr.ExprId) -> (Int32, Int32)
+
 pub fn horner(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
 
 pub fn lower_f64_to_ir(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> @ir.Module raise @ir.Refused

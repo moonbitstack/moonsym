@@ -72,11 +72,11 @@
     <ul>
       <li><a href="#pkg-moonsym"><span>moonsym</span><span class="pk-count">10</span></a></li>
       <li><a href="#pkg-expr"><span>expr</span><span class="pk-count">47</span></a></li>
-      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">28</span></a></li>
-      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">23</span></a></li>
-      <li><a href="#pkg-ode"><span>ode</span><span class="pk-count">18</span></a></li>
-      <li><a href="#pkg-linalg"><span>linalg</span><span class="pk-count">13</span></a></li>
-      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">29</span></a></li>
+      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">29</span></a></li>
+      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">35</span></a></li>
+      <li><a href="#pkg-ode"><span>ode</span><span class="pk-count">23</span></a></li>
+      <li><a href="#pkg-linalg"><span>linalg</span><span class="pk-count">20</span></a></li>
+      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">30</span></a></li>
       <li><a href="#pkg-laws"><span>laws</span><span class="pk-count">12</span></a></li>
     </ul>
     <p class="rail-sub" data-i18n="api_rail_sub">Grouped by package, sorted by name inside each package.</p>
@@ -406,6 +406,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">poly_gcd</span>(Poly, Poly, String) -&gt; Poly</div>
         <div class="api-desc"><p>Compute the monic greatest common divisor of two univariate polynomials in <code>var_name</code>.</p></div>
       </article>
+      <article class="api-item" id="poly-poly_residual" data-api-key="poly:poly_residual">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">poly_residual</span>(Array[Poly], Map[String, Double]) -&gt; Double</div>
+        <div class="api-desc"><p>Computes the maximum absolute residual <code>max |g(sol)|</code> across all generators.</p></div>
+      </article>
       <article class="api-item" id="poly-resultant" data-api-key="poly:resultant">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">resultant</span>(Poly, Poly, String) -&gt; Int64</div>
         <div class="api-desc"><p>Compute the polynomial resultant of univariate polynomials <code>p</code> and <code>q</code> in <code>var_name</code> via the Sylvester determinant.</p></div>
@@ -501,9 +505,17 @@
       <div class="pkg-head"><span class="pkg-index">04</span><h2>cas</h2><code class="pkg-path">moonbitstack/moonsym/cas</code></div>
       <p class="pkg-desc">Symbolic differentiation, antiderivative rules, Taylor expansion and SMT assumption checks.</p>
       <span class="api-group-title">Values</span>
+      <article class="api-item" id="cas-bessel_j_approx" data-api-key="cas:bessel_j_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">bessel_j_approx</span>(Int32, Double, terms? : Int32) -&gt; Double</div>
+        <div class="api-desc"><p>Power-series evaluation of the Bessel function of the first kind <code>J_n(x)</code> for integer <code>n &gt;= 0</code>.</p></div>
+      </article>
       <article class="api-item" id="cas-chebyshev_t" data-api-key="cas:chebyshev_t">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">chebyshev_t</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Builds the Chebyshev polynomial of the first kind <code>T_n(x)</code> via the three-term recurrence.</p></div>
+      </article>
+      <article class="api-item" id="cas-chebyshev_u" data-api-key="cas:chebyshev_u">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">chebyshev_u</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the Chebyshev polynomial of the second kind <code>U_n(x)</code> via the three-term recurrence.</p></div>
       </article>
       <article class="api-item" id="cas-check_assumption_sat" data-api-key="cas:check_assumption_sat">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">check_assumption_sat</span>(String) -&gt; Bool</div>
@@ -517,6 +529,14 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">diff</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Differentiates <code>id</code> with respect to the variable <code>v</code>. Applies the sum, product, power, trigonometric, hyperbolic, inverse trigonometric, exponential, logarithm, absolute-value and piecewise rules.</p></div>
       </article>
+      <article class="api-item" id="cas-digamma_approx" data-api-key="cas:digamma_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">digamma_approx</span>(Double) -&gt; Double</div>
+        <div class="api-desc"><p>Numerical approximation of the digamma function <code>psi(x) = Gamma&#x27;(x) / Gamma(x)</code> using recurrence shift plus asymptotic series for <code>x &gt; 0</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-dirac_delta_approx" data-api-key="cas:dirac_delta_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dirac_delta_approx</span>(Double, eps? : Double) -&gt; Double</div>
+        <div class="api-desc"><p>Gaussian mollifier approximation of the Dirac delta distribution <code>delta_eps(x)</code>.</p></div>
+      </article>
       <article class="api-item" id="cas-erf_approx" data-api-key="cas:erf_approx">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">erf_approx</span>(Double) -&gt; Double</div>
         <div class="api-desc"><p>High-accuracy numerical approximation of the Gauss error function <code>erf(x)</code> (Abramowitz &amp; Stegun 7.1.26, max error &lt; 1.5e-7).</p></div>
@@ -524,6 +544,10 @@
       <article class="api-item" id="cas-erfc_approx" data-api-key="cas:erfc_approx">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">erfc_approx</span>(Double) -&gt; Double</div>
         <div class="api-desc"><p>High-accuracy numerical approximation of the complementary error function <code>erfc(x) = 1 - erf(x)</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-gamma_approx" data-api-key="cas:gamma_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">gamma_approx</span>(Double) -&gt; Double</div>
+        <div class="api-desc"><p>Lanczos approximation of the Gamma function <code>Gamma(x)</code> for <code>x &gt; 0</code>.</p></div>
       </article>
       <article class="api-item" id="cas-gamma_int" data-api-key="cas:gamma_int">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">gamma_int</span>(Int32) -&gt; Int64</div>
@@ -561,6 +585,14 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laurent</span>(@expr.SymArena, @expr.ExprId, String, Double, Int32, pole_order? : Int32) -&gt; Array[(Int32, Double)]</div>
         <div class="api-desc"><p>Compute a Laurent series expansion <code>sum_{k=-pole_order}^{order} c_k * (v - x0)^k</code> returned as <code>(exponent, coefficient)</code> pairs.</p></div>
       </article>
+      <article class="api-item" id="cas-laurent_exact" data-api-key="cas:laurent_exact">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laurent_exact</span>(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, Int32, pole_order? : Int32) -&gt; Array[(Int32, @expr.ExprId)]</div>
+        <div class="api-desc"><p>Computes an exact symbolic Laurent expansion around <code>x0</code>, returning <code>(exponent, exact_expr)</code> pairs.</p></div>
+      </article>
+      <article class="api-item" id="cas-legendre_ode_residual" data-api-key="cas:legendre_ode_residual">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">legendre_ode_residual</span>(@expr.SymArena, Int32, String) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Computes the symbolic residual <code>(1 - x^2) P_n&#x27;&#x27;(x) - 2 x P_n&#x27;(x) + n(n+1) P_n(x)</code> of Legendre&#x27;s differential equation. Evaluates to zero everywhere for every <code>n &gt;= 0</code>.</p></div>
+      </article>
       <article class="api-item" id="cas-legendre_p" data-api-key="cas:legendre_p">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">legendre_p</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Builds the Legendre polynomial <code>P_n(x)</code> symbolically via the three-term recurrence.</p></div>
@@ -573,9 +605,29 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">limit_exact</span>(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, max_lhopital? : Int32) -&gt; SymLimit?</div>
         <div class="api-desc"><p>Evaluates <code>lim_{v -&gt; x0} id</code> symbolically using exact substitution and iterated L&#x27;Hôpital differentiation for <code>0/0</code> indeterminate forms (avoiding catastrophic floating-point cancellation on forms such as <code>(exp(x) - 1 - x - x^2/2) / x^3</code> or <code>(sin(x) - x) / x^3</code>).</p></div>
       </article>
+      <article class="api-item" id="cas-limit_inf" data-api-key="cas:limit_inf">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">limit_inf</span>(@expr.SymArena, @expr.ExprId, String) -&gt; SymLimit?</div>
+        <div class="api-desc"><p>Evaluates <code>lim_{v -&gt; +infinity} id</code> symbolically using Gruntz-style MRV recognition (<code>ln(exp(u) + c) - u -&gt; 0</code>, <code>exp(-k*x) -&gt; 0</code>, rational leading term ratios) with asymptotic verification.</p></div>
+      </article>
+      <article class="api-item" id="cas-mrv" data-api-key="cas:mrv">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mrv</span>(@expr.SymArena, @expr.ExprId, String) -&gt; Array[@expr.ExprId]</div>
+        <div class="api-desc"><p>Computes the Gruntz Most Rapidly Varying (MRV) set of subexpressions in <code>id</code> as <code>v -&gt; +infinity</code>. Exponential towers dominate polynomial growth classes.</p></div>
+      </article>
+      <article class="api-item" id="cas-ortho_inner" data-api-key="cas:ortho_inner">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">ortho_inner</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, Double, Double, steps? : Int32) -&gt; Double</div>
+        <div class="api-desc"><p>Composite Simpson numerical inner product <code>∫_a^b p(v) * q(v) dv</code> for verifying orthogonal polynomial families.</p></div>
+      </article>
       <article class="api-item" id="cas-residue" data-api-key="cas:residue">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">residue</span>(@expr.SymArena, @expr.ExprId, String, Double, pole_order? : Int32) -&gt; Double</div>
         <div class="api-desc"><p>Compute the complex residue <code>Res_{v = pole} expr</code> (the coefficient of <code>(v - pole)^(-1)</code>).</p></div>
+      </article>
+      <article class="api-item" id="cas-residue_exact" data-api-key="cas:residue_exact">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">residue_exact</span>(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, pole_order? : Int32) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Computes the exact symbolic residue <code>Res_{v = pole} id</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-risch_lite" data-api-key="cas:risch_lite">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">risch_lite</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Risch-Norman / parallel heuristic integrator for elementary differential towers. Handles log-derivative <code>f&#x27;/f</code>, chain-rule <code>f&#x27;*exp(f)</code> / <code>f&#x27;*sin(f)</code> / <code>f&#x27;*cos(f)</code>, <code>exp(a*x)*sin/cos(b*x)</code>, <code>x^k * ln(x)</code>, and irreducible quadratics <code>1/(x^2 + c)</code>.</p></div>
       </article>
       <article class="api-item" id="cas-taylor" data-api-key="cas:taylor">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">taylor</span>(@expr.SymArena, @expr.ExprId, String, Double, Int32) -&gt; @expr.ExprId</div>
@@ -625,6 +677,18 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">div</span>(@expr.SymArena, Array[@expr.ExprId], Array[String]) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Symbolic divergence <code>sum_i d(vec[i]) / dx_i</code>.</p></div>
       </article>
+      <article class="api-item" id="ode-dsolve_euler_cauchy" data-api-key="ode:dsolve_euler_cauchy">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_euler_cauchy</span>(@expr.SymArena, Double, Double, Double, String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Returns the symbolic general solution <code>ExprId</code> of the Euler-Cauchy ODE <code>a*x^2*y&#x27;&#x27; + b*x*y&#x27; + c*y = 0</code> for <code>x &gt; 0</code> via the substitution <code>x = exp(t)</code>.</p></div>
+      </article>
+      <article class="api-item" id="ode-dsolve_first_order" data-api-key="ode:dsolve_first_order">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_first_order</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, c_var? : String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Symbolically solves the first-order linear ODE <code>y&#x27; + p(x)*y = q(x)</code> via the integrating factor <code>mu(x) = exp(∫p(x) dx)</code>, returning <code>y(x) = exp(-∫p) * (C + ∫(q * exp(∫p)))</code>.</p></div>
+      </article>
+      <article class="api-item" id="ode-dsolve_second_order_sym" data-api-key="ode:dsolve_second_order_sym">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_second_order_sym</span>(@expr.SymArena, Double, Double, Double, String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Returns the symbolic general solution <code>ExprId</code> of the homogeneous second-order constant-coefficient ODE <code>a*y&#x27;&#x27; + b*y&#x27; + c*y = 0</code> with constants <code>C1</code>, <code>C2</code>.</p></div>
+      </article>
       <article class="api-item" id="ode-eval_second_order_ivp" data-api-key="ode:eval_second_order_ivp">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_second_order_ivp</span>(OdeSolution, Double, Double, Double) -&gt; Double</div>
         <div class="api-desc"><p>Evaluates the solution of the homogeneous equation with initial values <code>y(0) = y0</code> and <code>y&#x27;(0) = dy0</code> at time <code>t</code>. Also accepts a <code>FirstOrder</code> solution, in which case <code>dy0</code> is ignored.</p></div>
@@ -640,6 +704,10 @@
       <article class="api-item" id="ode-is_exact" data-api-key="ode:is_exact">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">is_exact</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -&gt; Bool</div>
         <div class="api-desc"><p>Verify whether <code>M(x, y) dx + N(x, y) dy = 0</code> is an exact differential equation (<code>dM/dy == dN/dx</code>) via symbolic simplification first, then numeric sampling.</p></div>
+      </article>
+      <article class="api-item" id="ode-is_exact_sym" data-api-key="ode:is_exact_sym">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">is_exact_sym</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -&gt; Bool</div>
+        <div class="api-desc"><p>Pure symbolic ODE solvers returning closed-form <code>ExprId</code> solutions with zero floating-point sampling in exactness checks.</p></div>
       </article>
       <article class="api-item" id="ode-laplacian" data-api-key="ode:laplacian">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laplacian</span>(@expr.SymArena, @expr.ExprId, Array[String]) -&gt; @expr.ExprId</div>
@@ -673,6 +741,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">solve_separable</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -&gt; (@expr.ExprId, @expr.ExprId)?</div>
         <div class="api-desc"><p>Solve a separable first-order ODE <code>g(y) dy = f(x) dx</code> symbolically, returning <code>(G(y), F(x))</code> such that <code>G(y) = F(x) + C</code>.</p></div>
       </article>
+      <article class="api-item" id="ode-verify_first_order_linear" data-api-key="ode:verify_first_order_linear">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">verify_first_order_linear</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, @expr.ExprId, String) -&gt; Bool</div>
+        <div class="api-desc"><p>Verifies symbolically that <code>y(x)</code> satisfies <code>y&#x27; + p(x)*y = q(x)</code>.</p></div>
+      </article>
       <span class="api-group-title">Types</span>
       <article class="api-type" id="ode-NthOrderSolution" data-api-key="ode:NthOrderSolution">
         <div class="api-sig"><span class="kw">pub struct</span> NthOrderSolution
@@ -701,6 +773,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">char_poly</span>(@expr.SymArena, SymMat, String) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Computes <code>det(lambda*I - m)</code>. <code>lambda_var</code> is the name given to the eigenvalue variable in the result.</p></div>
       </article>
+      <article class="api-item" id="linalg-char_poly_berkowitz" data-api-key="linalg:char_poly_berkowitz">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">char_poly_berkowitz</span>(@expr.SymArena, SymMat, String) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Computes the characteristic polynomial <code>det(lambda*I - m)</code> using the division-free Berkowitz / Samuelson-Berkowitz recurrence, returning a symbolic polynomial expression in <code>lambda_var</code>.</p></div>
+      </article>
       <article class="api-item" id="linalg-det" data-api-key="linalg:det">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">det</span>(@expr.SymArena, SymMat) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Computes the determinant of a square matrix (delegates to fraction-free <code>bareiss_det</code>).</p></div>
@@ -713,9 +789,29 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">inv</span>(@expr.SymArena, SymMat) -&gt; SymMat?</div>
         <div class="api-desc"><p>Compute the exact inverse <code>A^(-1)</code> of a square matrix. Uses Gauss-Jordan elimination for constant rational matrices and closed-form symbolic adjugate inversion for 1x1 and 2x2 symbolic matrices.</p></div>
       </article>
+      <article class="api-item" id="linalg-inv_sym" data-api-key="linalg:inv_sym">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">inv_sym</span>(@expr.SymArena, SymMat) -&gt; SymMat?</div>
+        <div class="api-desc"><p>Computes the symbolic inverse <code>A^(-1) = adj(A) / det(A)</code> for any square symbolic matrix of dimension <code>n &gt;= 1</code> (handles symbolic parameters).</p></div>
+      </article>
       <article class="api-item" id="linalg-jordan_form" data-api-key="linalg:jordan_form">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">jordan_form</span>(@expr.SymArena, SymMat) -&gt; JordanForm?</div>
         <div class="api-desc"><p>Computes the Jordan canonical form <code>(P, J)</code> satisfying <code>A = P * J * P^(-1)</code> for 1x1 and 2x2 rational matrices with real rational eigenvalues.</p></div>
+      </article>
+      <article class="api-item" id="linalg-mat_add" data-api-key="linalg:mat_add">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_add</span>(@expr.SymArena, SymMat, SymMat) -&gt; SymMat?</div>
+        <div class="api-desc"><p>Symbolic matrix arithmetic and adjugate / Cramer solvers for up to 3x3 matrices with arbitrary symbolic parameters.</p></div>
+      </article>
+      <article class="api-item" id="linalg-mat_mul" data-api-key="linalg:mat_mul">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_mul</span>(@expr.SymArena, SymMat, SymMat) -&gt; SymMat?</div>
+        <div class="api-desc"><p>Multiplies two compatible symbolic matrices <code>a * b</code>.</p></div>
+      </article>
+      <article class="api-item" id="linalg-mat_trace" data-api-key="linalg:mat_trace">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_trace</span>(@expr.SymArena, SymMat) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Returns the trace (sum of main diagonal entries) of a square matrix.</p></div>
+      </article>
+      <article class="api-item" id="linalg-mat_transpose" data-api-key="linalg:mat_transpose">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_transpose</span>(SymMat) -&gt; SymMat</div>
+        <div class="api-desc"><p>Returns the transpose of <code>m</code>.</p></div>
       </article>
       <article class="api-item" id="linalg-nullspace" data-api-key="linalg:nullspace">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">nullspace</span>(@expr.SymArena, SymMat) -&gt; Array[Array[@expr.ExprId]]</div>
@@ -728,6 +824,10 @@
       <article class="api-item" id="linalg-solve_linear" data-api-key="linalg:solve_linear">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">solve_linear</span>(@expr.SymArena, SymMat, Array[@expr.ExprId]) -&gt; Array[@expr.ExprId]?</div>
         <div class="api-desc"><p>Solve an exact rational linear system <code>A * x = b</code> via Gauss-Jordan elimination, returning <code>None</code> if singular or inconsistent.</p></div>
+      </article>
+      <article class="api-item" id="linalg-solve_linear_sym" data-api-key="linalg:solve_linear_sym">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">solve_linear_sym</span>(@expr.SymArena, SymMat, Array[@expr.ExprId]) -&gt; Array[@expr.ExprId]?</div>
+        <div class="api-desc"><p>Solves a symbolic linear system <code>A * x = b</code> via Cramer&#x27;s rule when <code>A</code> or <code>b</code> contains symbolic parameters (uses exact rational elimination when constant).</p></div>
       </article>
       <span class="api-group-title">Types</span>
       <article class="api-type" id="linalg-JordanForm" data-api-key="linalg:JordanForm">
@@ -794,6 +894,10 @@
       <article class="api-item" id="codegen-eval_sparse_jacobian" data-api-key="codegen:eval_sparse_jacobian">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_sparse_jacobian</span>(@expr.SymArena, Array[SparseEntry], Array[String], ArrayView[Double]) -&gt; Array[Double]</div>
         <div class="api-desc"><p>Compile and evaluate the nonzero numerical values of <code>sparse_jacobian</code> at <code>args</code>.</p></div>
+      </article>
+      <article class="api-item" id="codegen-flop_count" data-api-key="codegen:flop_count">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">flop_count</span>(@expr.SymArena, @expr.ExprId) -&gt; (Int32, Int32)</div>
+        <div class="api-desc"><p>Counts <code>(additions, multiplications)</code> required to evaluate <code>id</code>.</p></div>
       </article>
       <article class="api-item" id="codegen-horner" data-api-key="codegen:horner">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">horner</span>(@expr.SymArena, @expr.ExprId, Array[String]) -&gt; @expr.ExprId</div>

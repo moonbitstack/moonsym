@@ -98,3 +98,54 @@ test "first order linear solutions and expression formatting" {
   let f = a.add(a.pow(x, 2), a.int(1L))
   assert_eq(@ode.format_expr(a, f), "((x^2) + 1)")
 }
+
+///|
+test "pure symbolic dsolve first-order, second-order and Euler-Cauchy" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  let y = a.sym("y")
+  let t = a.sym("t")
+
+  // Strictly symbolic exactness check: (2*x*y) dx + (x^2) dy = 0
+  assert_true(
+    @ode.is_exact_sym(a, a.mul(a.mul(a.int(2L), x), y), a.pow(x, 2), "x", "y"),
+  )
+  assert_false(@ode.is_exact_sym(a, y, a.mul(a.int(2L), x), "x", "y"))
+
+  // y' + 2*y = 6 -> verify symbolically
+  let p = a.int(2L)
+  let q = a.int(6L)
+  let sol1 = @ode.dsolve_first_order(a, p, q, "x").unwrap()
+  assert_true(@ode.verify_first_order_linear(a, sol1, p, q, "x"))
+
+  // y'' - 3*y' + 2*y = 0 -> C1*exp(2*t) + C2*exp(t)
+  let sol2 = @ode.dsolve_second_order_sym(a, 1.0, -3.0, 2.0, "t").unwrap()
+  let d1 = @cas.diff(a, sol2, "t")
+  let d2 = @cas.diff(a, d1, "t")
+  let res2 = a.add(a.sub(d2, a.mul(a.int(3L), d1)), a.mul(a.int(2L), sol2))
+  assert_true(
+    close_ode(
+      a.eval(res2, Map([("t", 0.7), ("C1", 1.5), ("C2", -0.8)])),
+      0.0,
+      tol=1.0e-7,
+    ),
+  )
+
+  // Euler-Cauchy: x^2*y'' - 3*x*y' + 3*y = 0 -> C1*x^3 + C2*x
+  let sol_ec = @ode.dsolve_euler_cauchy(a, 1.0, -3.0, 3.0, "x").unwrap()
+  let dec1 = @cas.diff(a, sol_ec, "x")
+  let dec2 = @cas.diff(a, dec1, "x")
+  let res_ec = a.add(
+    a.sub(a.mul(a.pow(x, 2), dec2), a.mul(a.mul(a.int(3L), x), dec1)),
+    a.mul(a.int(3L), sol_ec),
+  )
+  assert_true(
+    close_ode(
+      a.eval(res_ec, Map([("x", 1.4), ("C1", 0.9), ("C2", -1.2)])),
+      0.0,
+      tol=1.0e-6,
+    ),
+  )
+  // Silence unused binding notice on t
+  assert_true(!a.is_zero(t))
+}

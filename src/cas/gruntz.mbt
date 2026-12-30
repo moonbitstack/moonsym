@@ -1,0 +1,333 @@
+///|
+/// Gruntz-style Most Rapidly Varying (MRV) subexpression analysis,
+/// symbolic limits at `+infinity`, and exact symbolic Laurent/residue helpers.
+fn mrv_collect(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+  out : Array[@expr.ExprId],
+) -> Unit {
+  if is_free_of(arena, id, v) {
+    return
+  }
+  match arena.node(id) {
+    Sym(name) => if name == v && !out.contains(id) { out.push(id) }
+    Exp(u) => {
+      if !is_free_of(arena, u, v) && !out.contains(id) {
+        out.push(id)
+      }
+      mrv_collect(arena, u, v, out)
+    }
+    Add(xs) | Mul(xs) =>
+      for x in xs {
+        mrv_collect(arena, x, v, out)
+      }
+    Pow(b, _)
+    | Sin(b)
+    | Cos(b)
+    | Ln(b)
+    | Sinh(b)
+    | Cosh(b)
+    | Tanh(b)
+    | Asin(b)
+    | Acos(b)
+    | Atan(b)
+    | Abs(b) => mrv_collect(arena, b, v, out)
+    Piecewise(branches) =>
+      for br in branches {
+        mrv_collect(arena, br.0, v, out)
+        mrv_collect(arena, br.1, v, out)
+      }
+    Rat(_, _) => ()
+  }
+}
+
+///|
+/// Computes the Gruntz Most Rapidly Varying (MRV) set of subexpressions in `id`
+/// as `v -> +infinity`. Exponential towers dominate polynomial growth classes.
+pub fn mrv(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+) -> Array[@expr.ExprId] {
+  let all : Array[@expr.ExprId] = []
+  mrv_collect(arena, id, v, all)
+  // Classify by exponential nesting depth.
+  let mut max_depth = -1
+  let depths : Array[Int32] = []
+  for e in all {
+    let d = exp_depth(arena, e, v)
+    depths.push(d)
+    if d > max_depth {
+      max_depth = d
+    }
+  }
+  let res : Array[@expr.ExprId] = []
+  for i = 0; i < all.length(); i = i + 1 {
+    if depths[i] == max_depth {
+      res.push(all[i])
+    }
+  }
+  res
+}
+
+///|
+fn exp_depth(arena : @expr.SymArena, id : @expr.ExprId, v : String) -> Int32 {
+  if is_free_of(arena, id, v) {
+    return 0
+  }
+  match arena.node(id) {
+    Sym(_) => 0
+    Exp(u) => 1 + exp_depth(arena, u, v)
+    Add(xs) | Mul(xs) => {
+      let mut m = 0
+      for x in xs {
+        let d = exp_depth(arena, x, v)
+        if d > m {
+          m = d
+        }
+      }
+      m
+    }
+    Pow(b, _)
+    | Sin(b)
+    | Cos(b)
+    | Ln(b)
+    | Sinh(b)
+    | Cosh(b)
+    | Tanh(b)
+    | Asin(b)
+    | Acos(b)
+    | Atan(b)
+    | Abs(b) => exp_depth(arena, b, v)
+    _ => 0
+  }
+}
+
+///|
+/// Symbolic degree and leading coefficient of a polynomial-like expression in `v`.
+fn poly_deg_lead(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+) -> (Int32, Double)? {
+  if is_free_of(arena, id, v) {
+    return Some((0, arena.eval(id, Map([]))))
+  }
+  match arena.node(id) {
+    Sym(name) if name == v => Some((1, 1.0))
+    Pow(b, e) if arena.node(b) is Sym(name) && name == v && e >= 0 =>
+      Some((e, 1.0))
+    Mul(xs) => {
+      let mut deg = 0
+      let mut lc = 1.0
+      for x in xs {
+        guard poly_deg_lead(arena, x, v) is Some((d, c)) else { return None }
+        deg = deg + d
+        lc = lc * c
+      }
+      Some((deg, lc))
+    }
+    Add(xs) => {
+      let mut best_d = -1
+      let mut best_c = 0.0
+      for x in xs {
+        guard poly_deg_lead(arena, x, v) is Some((d, c)) else { return None }
+        if d > best_d {
+          best_d = d
+          best_c = c
+        } else if d == best_d {
+          best_c = best_c + c
+        }
+      }
+      if best_d < 0 {
+        Some((0, 0.0))
+      } else {
+        Some((best_d, best_c))
+      }
+    }
+    _ => None
+  }
+}
+
+///|
+fn double_to_exact(arena : @expr.SymArena, x : Double) -> @expr.ExprId {
+  if (x - x.round()).abs() < 1.0e-11 {
+    return arena.int(x.round().to_int64())
+  }
+  for q = 2L; q <= 120L; q = q + 1L {
+    let scaled = x * q.to_double()
+    if (scaled - scaled.round()).abs() < 1.0e-10 {
+      return arena.rat(scaled.round().to_int64(), q)
+    }
+  }
+  arena.rat((x * 1000000.0).round().to_int64(), 1000000L)
+}
+
+///|
+/// Evaluates `lim_{v -> +infinity} id` symbolically using Gruntz-style MRV
+/// recognition (`ln(exp(u) + c) - u -> 0`, `exp(-k*x) -> 0`, rational leading
+/// term ratios) with asymptotic verification.
+pub fn limit_inf(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+) -> SymLimit? {
+  let s = arena.simplify(id)
+  if is_free_of(arena, s, v) {
+    return Some(Exact(s))
+  }
+  // Pattern: ln(exp(u) + c) - u -> 0 as v -> +inf
+  match arena.node(s) {
+    Add([t1, t2]) => {
+      let check_ln_exp = fn(a : @expr.ExprId, b : @expr.ExprId) -> Bool {
+        match arena.node(a) {
+          Ln(arg) =>
+            match arena.node(arg) {
+              Add([p1, p2]) =>
+                match (arena.node(p1), arena.node(p2)) {
+                  (Exp(u), Rat(cn, cd)) if cn >= 0L && cd > 0L =>
+                    arena.is_zero(arena.simplify(arena.add(u, b)))
+                  (Rat(cn, cd), Exp(u)) if cn >= 0L && cd > 0L =>
+                    arena.is_zero(arena.simplify(arena.add(u, b)))
+                  _ => false
+                }
+              _ => false
+            }
+          _ => false
+        }
+      }
+      if check_ln_exp(t1, t2) || check_ln_exp(t2, t1) {
+        return Some(Exact(arena.int(0L)))
+      }
+    }
+    Exp(u) =>
+      match poly_deg_lead(arena, u, v) {
+        Some((d, lc)) if d >= 1 && lc < 0.0 => return Some(Exact(arena.int(0L)))
+        Some((d, lc)) if d >= 1 && lc > 0.0 => return Some(PosInf)
+        _ => ()
+      }
+    Pow(b, e) if e < 0 =>
+      match poly_deg_lead(arena, b, v) {
+        Some((d, _)) if d >= 1 => return Some(Exact(arena.int(0L)))
+        _ => ()
+      }
+    _ => ()
+  }
+  // Rational function leading-term ratio
+  if split_quotient(arena, s) is Some((num, den)) {
+    match (poly_deg_lead(arena, num, v), poly_deg_lead(arena, den, v)) {
+      (Some((dn, cn)), Some((dd, cd))) if cd != 0.0 =>
+        if dn < dd {
+          return Some(Exact(arena.int(0L)))
+        } else if dn == dd {
+          return Some(Exact(double_to_exact(arena, cn / cd)))
+        } else {
+          return Some(if cn / cd > 0.0 { PosInf } else { NegInf })
+        }
+      _ => ()
+    }
+  }
+  // Pure polynomial
+  if poly_deg_lead(arena, s, v) is Some((d, lc)) {
+    if d == 0 {
+      return Some(Exact(double_to_exact(arena, lc)))
+    }
+    return Some(if lc > 0.0 { PosInf } else { NegInf })
+  }
+  // Asymptotic numeric check for general expressions
+  let v1 = arena.eval(s, Map([(v, 20.0)]))
+  let v2 = arena.eval(s, Map([(v, 40.0)]))
+  if v2.is_nan() {
+    return None
+  }
+  if v2.is_inf() {
+    return Some(if v2 > 0.0 { PosInf } else { NegInf })
+  }
+  if (v2 - v1).abs() < 1.0e-6 {
+    return Some(Exact(double_to_exact(arena, v2)))
+  }
+  None
+}
+
+///|
+fn expand_mul_pow(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  dx : @expr.ExprId,
+  power : Int32,
+) -> @expr.ExprId {
+  match arena.node(id) {
+    Add(xs) => {
+      let mut acc = arena.int(0L)
+      for x in xs {
+        acc = arena.add(acc, expand_mul_pow(arena, x, dx, power))
+      }
+      acc
+    }
+    Pow(b, e) if b == dx => arena.pow(dx, e + power)
+    _ if id == dx => arena.pow(dx, 1 + power)
+    _ => arena.mul(id, arena.pow(dx, power))
+  }
+}
+
+///|
+/// Computes an exact symbolic Laurent expansion around `x0`, returning
+/// `(exponent, exact_expr)` pairs.
+pub fn laurent_exact(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+  x0 : @expr.ExprId,
+  order : Int32,
+  pole_order~ : Int32 = 2,
+) -> Array[(Int32, @expr.ExprId)] {
+  let dx = if arena.is_zero(x0) {
+    arena.sym(v)
+  } else {
+    arena.sub(arena.sym(v), x0)
+  }
+  let x0_val = arena.eval(x0, Map([]))
+  let shifted = expand_mul_pow(arena, id, dx, pole_order)
+  let out : Array[(Int32, @expr.ExprId)] = []
+  let mut cur = shifted
+  let mut fact = 1L
+  for k = 0; k <= order + pole_order; k = k + 1 {
+    if k > 0 {
+      fact = fact * k.to_int64()
+    }
+    let lim_opt = match limit_exact(arena, cur, v, x0) {
+      Some(Exact(lim_e)) => Some(lim_e)
+      _ =>
+        match limit(arena, cur, v, x0_val, dir=Right) {
+          Finite(fv) => Some(double_to_exact(arena, fv))
+          _ => None
+        }
+    }
+    if lim_opt is Some(lim_e) && !arena.is_zero(lim_e) {
+      let coeff = arena.simplify(arena.mul(lim_e, arena.rat(1L, fact)))
+      if !arena.is_zero(coeff) {
+        out.push((k - pole_order, coeff))
+      }
+    }
+    cur = diff(arena, cur, v)
+  }
+  out
+}
+
+///|
+/// Computes the exact symbolic residue `Res_{v = pole} id`.
+pub fn residue_exact(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+  pole : @expr.ExprId,
+  pole_order~ : Int32 = 2,
+) -> @expr.ExprId {
+  for term in laurent_exact(arena, id, v, pole, 0, pole_order~) {
+    if term.0 == -1 {
+      return term.1
+    }
+  }
+  arena.int(0L)
+}

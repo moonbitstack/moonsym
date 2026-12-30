@@ -164,6 +164,19 @@ fn is_univariate_in(p : Poly, var_name : String) -> Bool {
 }
 
 ///|
+/// Computes the maximum absolute residual `max |g(sol)|` across all generators.
+pub fn poly_residual(gens : Array[Poly], sol : Map[String, Double]) -> Double {
+  let mut max_r = 0.0
+  for g in gens {
+    let r = eval_poly(g, sol).abs()
+    if r > max_r {
+      max_r = r
+    }
+  }
+  max_r
+}
+
+///|
 /// Back-substitute a `Lex` Gröbner basis to solve a zero-dimensional polynomial
 /// system over the reals, returning real solution vectors aligned with `vars`.
 pub fn solve_poly_system(

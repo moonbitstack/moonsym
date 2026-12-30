@@ -60,6 +60,85 @@ pub fn char_poly(
 }
 
 ///|
+/// Computes the characteristic polynomial `det(lambda*I - m)` using the
+/// division-free Berkowitz / Samuelson-Berkowitz recurrence, returning a
+/// symbolic polynomial expression in `lambda_var`.
+pub fn char_poly_berkowitz(
+  arena : @expr.SymArena,
+  m : SymMat,
+  lambda_var : String,
+) -> @expr.ExprId {
+  let n = m.rows
+  if n == 0 || m.cols != n {
+    return arena.int(1L)
+  }
+  if n == 1 {
+    return arena.sub(arena.sym(lambda_var), m.at(0, 0))
+  }
+  // Start with 1x1 trailing principal submatrix.
+  let mut coeffs : Array[@expr.ExprId] = [
+    arena.int(1L),
+    arena.mul(arena.int(-1L), m.at(n - 1, n - 1)),
+  ]
+  for k = n - 2; k >= 0; k = k - 1 {
+    let a = m.at(k, k)
+    let sub_n = n - 1 - k
+    // Row vector R = m[k, k+1..n], Col vector S = m[k+1..n, k]
+    // Compute R * A^p * S for p = 0 .. sub_n - 1
+    let mut vec_s : Array[@expr.ExprId] = []
+    for i = 0; i < sub_n; i = i + 1 {
+      vec_s.push(m.at(k + 1 + i, k))
+    }
+    let t_vec : Array[@expr.ExprId] = [
+      arena.int(1L),
+      arena.mul(arena.int(-1L), a),
+    ]
+    for _p = 0; _p < sub_n; _p = _p + 1 {
+      let mut dot = arena.int(0L)
+      for j = 0; j < sub_n; j = j + 1 {
+        dot = arena.add(dot, arena.mul(m.at(k, k + 1 + j), vec_s[j]))
+      }
+      t_vec.push(arena.mul(arena.int(-1L), dot))
+      // Advance vec_s = A * vec_s
+      let next_s : Array[@expr.ExprId] = []
+      for i = 0; i < sub_n; i = i + 1 {
+        let mut s = arena.int(0L)
+        for j = 0; j < sub_n; j = j + 1 {
+          s = arena.add(s, arena.mul(m.at(k + 1 + i, k + 1 + j), vec_s[j]))
+        }
+        next_s.push(s)
+      }
+      vec_s = next_s
+    }
+    // Toeplitz multiply t_vec * coeffs
+    let new_len = coeffs.length() + 1
+    let next_c : Array[@expr.ExprId] = []
+    for r = 0; r < new_len; r = r + 1 {
+      let mut acc = arena.int(0L)
+      for c = 0; c < coeffs.length(); c = c + 1 {
+        if r >= c && r - c < t_vec.length() {
+          acc = arena.add(acc, arena.mul(t_vec[r - c], coeffs[c]))
+        }
+      }
+      next_c.push(acc)
+    }
+    coeffs = next_c
+  }
+  let lam = arena.sym(lambda_var)
+  let mut poly = arena.int(0L)
+  for i = 0; i < coeffs.length(); i = i + 1 {
+    let power = coeffs.length() - 1 - i
+    let term = if power == 0 {
+      coeffs[i]
+    } else {
+      arena.mul(coeffs[i], arena.pow(lam, power))
+    }
+    poly = arena.add(poly, term)
+  }
+  poly
+}
+
+///|
 /// Computes the Jordan canonical form `(P, J)` satisfying `A = P * J * P^(-1)`
 /// for 1x1 and 2x2 rational matrices with real rational eigenvalues.
 pub fn jordan_form(arena : @expr.SymArena, m : SymMat) -> JordanForm? {

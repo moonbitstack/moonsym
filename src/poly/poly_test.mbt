@@ -158,3 +158,16 @@ test "Buchberger solves a diagonal line and circle system" {
     assert_true(basis.contains(p))
   }
 }
+
+///|
+test "poly_residual verifies solve_poly_system outputs" {
+  let x = @poly.Poly::var_sym("x")
+  let y = @poly.Poly::var_sym("y")
+  let one = @poly.Poly::const_int(1L)
+  let gens = [x.mul(x).add(y.mul(y)).sub(one), x.sub(y)]
+  let sols = @poly.solve_poly_system(gens, ["x", "y"])
+  assert_true(sols.length() == 2)
+  for sol in sols {
+    assert_true(@poly.poly_residual(gens, sol) < 1.0e-6)
+  }
+}

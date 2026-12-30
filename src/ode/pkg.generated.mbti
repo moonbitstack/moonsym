@@ -15,6 +15,12 @@ pub fn curl(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> Array[@expr.E
 
 pub fn div(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> @expr.ExprId
 
+pub fn dsolve_euler_cauchy(@expr.SymArena, Double, Double, Double, String) -> @expr.ExprId?
+
+pub fn dsolve_first_order(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, c_var? : String) -> @expr.ExprId?
+
+pub fn dsolve_second_order_sym(@expr.SymArena, Double, Double, Double, String) -> @expr.ExprId?
+
 pub fn eval_second_order_ivp(OdeSolution, Double, Double, Double) -> Double
 
 pub fn format_expr(@expr.SymArena, @expr.ExprId) -> String
@@ -22,6 +28,8 @@ pub fn format_expr(@expr.SymArena, @expr.ExprId) -> String
 pub fn grad(@expr.SymArena, @expr.ExprId, Array[String]) -> Array[@expr.ExprId]
 
 pub fn is_exact(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> Bool
+
+pub fn is_exact_sym(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> Bool
 
 pub fn laplacian(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
 
@@ -38,6 +46,8 @@ pub fn solve_nth_order_const(Array[Double]) -> NthOrderSolution
 pub fn solve_second_order_const(Double, Double, Double) -> OdeSolution
 
 pub fn solve_separable(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -> (@expr.ExprId, @expr.ExprId)?
+
+pub fn verify_first_order_linear(@expr.SymArena, @expr.ExprId, @expr.ExprId, @expr.ExprId, String) -> Bool
 
 // Errors
 

@@ -88,6 +88,62 @@ pub fn horner(
 }
 
 ///|
+/// Counts `(additions, multiplications)` required to evaluate `id`.
+pub fn flop_count(arena : @expr.SymArena, id : @expr.ExprId) -> (Int32, Int32) {
+  match arena.node(id) {
+    Rat(_, _) | Sym(_) => (0, 0)
+    Add(xs) => {
+      let mut a = if xs.length() > 1 { xs.length() - 1 } else { 0 }
+      let mut m = 0
+      for x in xs {
+        let (xa, xm) = flop_count(arena, x)
+        a = a + xa
+        m = m + xm
+      }
+      (a, m)
+    }
+    Mul(xs) => {
+      let mut a = 0
+      let mut m = if xs.length() > 1 { xs.length() - 1 } else { 0 }
+      for x in xs {
+        let (xa, xm) = flop_count(arena, x)
+        a = a + xa
+        m = m + xm
+      }
+      (a, m)
+    }
+    Pow(b, e) => {
+      let ae = if e < 0 { -e } else { e }
+      let pm = if ae > 1 { ae - 1 } else { 0 }
+      let (ba, bm) = flop_count(arena, b)
+      (ba, pm + bm)
+    }
+    Sin(x)
+    | Cos(x)
+    | Exp(x)
+    | Ln(x)
+    | Sinh(x)
+    | Cosh(x)
+    | Tanh(x)
+    | Asin(x)
+    | Acos(x)
+    | Atan(x)
+    | Abs(x) => flop_count(arena, x)
+    Piecewise(branches) => {
+      let mut a = 0
+      let mut m = 0
+      for br in branches {
+        let (a0, m0) = flop_count(arena, br.0)
+        let (a1, m1) = flop_count(arena, br.1)
+        a = a + a0 + a1
+        m = m + m0 + m1
+      }
+      (a, m)
+    }
+  }
+}
+
+///|
 fn horner_depth(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -132,6 +188,25 @@ fn horner_depth(
       let rest = horner_depth(arena, without_v, vars, depth - 1)
       arena.add(rest, arena.mul(arena.sym(best_var), inner))
     }
+    Mul(xs) => {
+      let mut acc = arena.int(1L)
+      for x in xs {
+        acc = arena.mul(acc, horner_depth(arena, x, vars, depth - 1))
+      }
+      acc
+    }
+    Pow(b, e) => arena.pow(horner_depth(arena, b, vars, depth - 1), e)
+    Sin(x) => arena.sin(horner_depth(arena, x, vars, depth - 1))
+    Cos(x) => arena.cos(horner_depth(arena, x, vars, depth - 1))
+    Exp(x) => arena.exp(horner_depth(arena, x, vars, depth - 1))
+    Ln(x) => arena.ln(horner_depth(arena, x, vars, depth - 1))
+    Sinh(x) => arena.sinh(horner_depth(arena, x, vars, depth - 1))
+    Cosh(x) => arena.cosh(horner_depth(arena, x, vars, depth - 1))
+    Tanh(x) => arena.tanh(horner_depth(arena, x, vars, depth - 1))
+    Asin(x) => arena.asin(horner_depth(arena, x, vars, depth - 1))
+    Acos(x) => arena.acos(horner_depth(arena, x, vars, depth - 1))
+    Atan(x) => arena.atan(horner_depth(arena, x, vars, depth - 1))
+    Abs(x) => arena.abs(horner_depth(arena, x, vars, depth - 1))
     _ => id
   }
 }

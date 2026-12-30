@@ -102,3 +102,69 @@ test "characteristic polynomial equals det(lambda*I - m)" {
   assert_eq(cp1, a.sub(a.sym("L"), x))
   assert_true(close_mat(a.eval(cp1, Map([("L", 3.0), ("x", 1.0)])), 2.0))
 }
+
+///|
+test "symbolic matrix arithmetic, inv_sym, solve_linear_sym and Berkowitz char_poly" {
+  let a = @expr.SymArena::new()
+  let p = a.sym("p")
+  let q = a.sym("q")
+  let m = @linalg.SymMat::new(2, 2, [p, a.int(1L), a.int(0L), q])
+  let minv = @linalg.inv_sym(a, m).unwrap()
+  let prod = @linalg.mat_mul(a, m, minv).unwrap()
+  let env : Map[String, Double] = Map([("p", 3.0), ("q", 4.0)])
+  assert_true(close_mat(a.eval(prod.at(0, 0), env), 1.0))
+  assert_true(close_mat(a.eval(prod.at(0, 1), env), 0.0))
+  assert_true(close_mat(a.eval(prod.at(1, 0), env), 0.0))
+  assert_true(close_mat(a.eval(prod.at(1, 1), env), 1.0))
+  assert_true(close_mat(a.eval(@linalg.mat_trace(a, m), env), 7.0))
+
+  // Symbolic 3x3 diagonal matrix inverse
+  let d3 = @linalg.SymMat::new(3, 3, [
+    p,
+    a.int(0L),
+    a.int(0L),
+    a.int(0L),
+    q,
+    a.int(0L),
+    a.int(0L),
+    a.int(0L),
+    a.int(2L),
+  ])
+  let d3_inv = @linalg.inv_sym(a, d3).unwrap()
+  let d3_id = @linalg.mat_mul(a, d3, d3_inv).unwrap()
+  assert_true(close_mat(a.eval(d3_id.at(0, 0), env), 1.0))
+  assert_true(close_mat(a.eval(d3_id.at(1, 1), env), 1.0))
+  assert_true(close_mat(a.eval(d3_id.at(2, 2), env), 1.0))
+
+  // Cramer solve_linear_sym
+  let sol = @linalg.solve_linear_sym(a, m, [a.int(5L), a.int(8L)]).unwrap()
+  // q=4 -> y=2; p*x + 2 = 5 -> x=1
+  assert_true(close_mat(a.eval(sol[0], env), 1.0))
+  assert_true(close_mat(a.eval(sol[1], env), 2.0))
+
+  // Berkowitz characteristic polynomial matches det(lam*I - M)
+  let m3 = @linalg.SymMat::new(3, 3, [
+    a.int(2L),
+    a.int(1L),
+    a.int(0L),
+    a.int(0L),
+    a.int(3L),
+    a.int(4L),
+    a.int(1L),
+    a.int(0L),
+    a.int(1L),
+  ])
+  let cp_det = @linalg.char_poly(a, m3, "λ")
+  let cp_bk = @linalg.char_poly_berkowitz(a, m3, "λ")
+  for lam in [-1.0, 0.0, 2.0, 5.0] {
+    let lenv : Map[String, Double] = Map([("λ", lam)])
+    assert_true(close_mat(a.eval(cp_bk, lenv), a.eval(cp_det, lenv)))
+  }
+
+  // mat_add and mat_transpose
+  let mt = @linalg.mat_transpose(m)
+  assert_eq(mt.at(0, 1), a.int(0L))
+  assert_eq(mt.at(1, 0), a.int(1L))
+  let sum = @linalg.mat_add(a, m, mt).unwrap()
+  assert_true(close_mat(a.eval(sum.at(0, 0), env), 6.0))
+}

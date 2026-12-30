@@ -118,3 +118,23 @@ test "Wasm and ELF64 emission produce well-formed headers" {
   // Lowering with optimization disabled still returns a verified module.
   let _ = @codegen.lower_i32_to_ir(a, poly, ["x", "y"], opt=false)
 }
+
+///|
+test "horner recurses inside trig nodes and flop_count tracks ops" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  // sin(x^3 + 2*x^2 + 3*x + 4)
+  let poly = a.add(
+    a.pow(x, 3),
+    a.add(a.mul(a.int(2L), a.pow(x, 2)), a.add(a.mul(a.int(3L), x), a.int(4L))),
+  )
+  let expr = a.sin(poly)
+  let h = @codegen.horner(a, expr, ["x"])
+  let (_, m_before) = @codegen.flop_count(a, expr)
+  let (_, m_after) = @codegen.flop_count(a, h)
+  assert_true(m_after < m_before)
+  for xv in [-1.5, 0.0, 0.7, 2.1] {
+    let env : Map[String, Double] = Map([("x", xv)])
+    assert_true(close_cg(a.eval(h, env), a.eval(expr, env)))
+  }
+}

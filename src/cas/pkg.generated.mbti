@@ -8,7 +8,11 @@ import {
 }
 
 // Values
+pub fn bessel_j_approx(Int32, Double, terms? : Int32) -> Double
+
 pub fn chebyshev_t(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
+
+pub fn chebyshev_u(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
 
 pub fn check_assumption_sat(String) -> Bool
 
@@ -16,9 +20,15 @@ pub fn definite_integrate(@expr.SymArena, @expr.ExprId, String, Double, Double) 
 
 pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
 
+pub fn digamma_approx(Double) -> Double
+
+pub fn dirac_delta_approx(Double, eps? : Double) -> Double
+
 pub fn erf_approx(Double) -> Double
 
 pub fn erfc_approx(Double) -> Double
+
+pub fn gamma_approx(Double) -> Double
 
 pub fn gamma_int(Int32) -> Int64
 
@@ -38,13 +48,27 @@ pub fn laguerre_l(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
 
 pub fn laurent(@expr.SymArena, @expr.ExprId, String, Double, Int32, pole_order? : Int32) -> Array[(Int32, Double)]
 
+pub fn laurent_exact(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, Int32, pole_order? : Int32) -> Array[(Int32, @expr.ExprId)]
+
+pub fn legendre_ode_residual(@expr.SymArena, Int32, String) -> @expr.ExprId
+
 pub fn legendre_p(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
 
 pub fn limit(@expr.SymArena, @expr.ExprId, String, Double, dir? : LimitDir) -> LimitValue
 
 pub fn limit_exact(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, max_lhopital? : Int32) -> SymLimit?
 
+pub fn limit_inf(@expr.SymArena, @expr.ExprId, String) -> SymLimit?
+
+pub fn mrv(@expr.SymArena, @expr.ExprId, String) -> Array[@expr.ExprId]
+
+pub fn ortho_inner(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, Double, Double, steps? : Int32) -> Double
+
 pub fn residue(@expr.SymArena, @expr.ExprId, String, Double, pole_order? : Int32) -> Double
+
+pub fn residue_exact(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, pole_order? : Int32) -> @expr.ExprId
+
+pub fn risch_lite(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
 
 pub fn taylor(@expr.SymArena, @expr.ExprId, String, Double, Int32) -> @expr.ExprId
 
