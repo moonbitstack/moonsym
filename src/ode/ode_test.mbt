@@ -149,3 +149,33 @@ test "pure symbolic dsolve first-order, second-order and Euler-Cauchy" {
   // Silence unused binding notice on t
   assert_true(!a.is_zero(t))
 }
+
+///|
+test "dsolve_separable, dsolve_homogeneous and dsolve_bernoulli_sym" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  let y = a.sym("y")
+  let u = a.sym("u")
+
+  // Separable: y dy = x dx -> y^2/2 - x^2/2 - C = 0
+  let sep = @ode.dsolve_separable(a, y, x, "y", "x").unwrap()
+  assert_true(
+    close_ode(a.eval(sep, Map([("x", 2.0), ("y", 2.0), ("C", 0.0)])), 0.0),
+  )
+
+  // Homogeneous: y' = 2*u => ∫ du/u - ln|x| - C = 0 => ln|y/x| - ln|x| - C = 0
+  let hom = @ode.dsolve_homogeneous(a, a.mul(a.int(2L), u), "y", "x").unwrap()
+  assert_true(
+    close_ode(
+      a.eval(hom, Map([("x", 2.0), ("y", 4.0), ("C", 0.0)])),
+      0.0,
+      tol=1.0e-7,
+    ),
+  )
+
+  // Bernoulli: y' + y = y^2 (n=2) -> v = 1/y satisfies v' - v = -1
+  let bern = @ode.dsolve_bernoulli_sym(a, a.int(1L), a.int(1L), 2, "x").unwrap()
+  assert_true(
+    @ode.verify_first_order_linear(a, bern, a.int(-1L), a.int(-1L), "x"),
+  )
+}

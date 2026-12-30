@@ -43,8 +43,54 @@ fn mrv_collect(
 }
 
 ///|
+/// Computes the symbolic logarithm `ln(id)` simplifying `ln(exp(u)) -> u`
+/// and `ln(a^k) -> k * ln(a)` directly to prevent infinite Gruntz recursion.
+fn ln_of(arena : @expr.SymArena, id : @expr.ExprId) -> @expr.ExprId {
+  match arena.node(id) {
+    Exp(u) => u
+    Pow(b, e) => arena.mul(arena.int(e.to_int64()), ln_of(arena, b))
+    _ => arena.ln(id)
+  }
+}
+
+///|
+/// Gruntz comparability relation between two positive expressions tending to `+inf`
+/// as `v -> +inf`: returns `-1` if `a < b` (slower), `0` if `a ~ b` (same class),
+/// and `1` if `a > b` (faster).
+pub fn compare_mrv(
+  arena : @expr.SymArena,
+  a : @expr.ExprId,
+  b : @expr.ExprId,
+  v : String,
+  depth~ : Int32 = 4,
+) -> Int32 {
+  if a == b {
+    return 0
+  }
+  let da = exp_depth(arena, a, v)
+  let db = exp_depth(arena, b, v)
+  if da != db {
+    return if da > db { 1 } else { -1 }
+  }
+  if depth <= 0 {
+    return 0
+  }
+  let la = ln_of(arena, a)
+  let lb = ln_of(arena, b)
+  if la == lb {
+    return 0
+  }
+  let ratio = arena.simplify(arena.mul(la, arena.pow(lb, -1)))
+  match limit_inf_depth(arena, ratio, v, depth - 1) {
+    Some(Exact(e)) => if arena.is_zero(e) { -1 } else { 0 }
+    Some(PosInf) | Some(NegInf) => 1
+    _ => 0
+  }
+}
+
+///|
 /// Computes the Gruntz Most Rapidly Varying (MRV) set of subexpressions in `id`
-/// as `v -> +infinity`. Exponential towers dominate polynomial growth classes.
+/// as `v -> +infinity` using the `compare_mrv` comparability preorder.
 pub fn mrv(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -52,20 +98,19 @@ pub fn mrv(
 ) -> Array[@expr.ExprId] {
   let all : Array[@expr.ExprId] = []
   mrv_collect(arena, id, v, all)
-  // Classify by exponential nesting depth.
-  let mut max_depth = -1
-  let depths : Array[Int32] = []
-  for e in all {
-    let d = exp_depth(arena, e, v)
-    depths.push(d)
-    if d > max_depth {
-      max_depth = d
+  if all.length() <= 1 {
+    return all
+  }
+  let mut best = all[0]
+  for i = 1; i < all.length(); i = i + 1 {
+    if compare_mrv(arena, all[i], best, v) > 0 {
+      best = all[i]
     }
   }
   let res : Array[@expr.ExprId] = []
-  for i = 0; i < all.length(); i = i + 1 {
-    if depths[i] == max_depth {
-      res.push(all[i])
+  for e in all {
+    if compare_mrv(arena, e, best, v) == 0 {
+      res.push(e)
     }
   }
   res
@@ -166,13 +211,37 @@ fn double_to_exact(arena : @expr.SymArena, x : Double) -> @expr.ExprId {
 
 ///|
 /// Evaluates `lim_{v -> +infinity} id` symbolically using Gruntz-style MRV
-/// recognition (`ln(exp(u) + c) - u -> 0`, `exp(-k*x) -> 0`, rational leading
-/// term ratios) with asymptotic verification.
+/// comparability (`ln(exp(u) + c) - u -> 0`, `exp(u)` sign analysis, rational
+/// leading-term ratios) without naive float probing for symbolic forms.
 pub fn limit_inf(
   arena : @expr.SymArena,
   id : @expr.ExprId,
   v : String,
 ) -> SymLimit? {
+  limit_inf_depth(arena, id, v, 6)
+}
+
+///|
+/// Computes the symbolic limit `lim_{v -> +infinity} id` via the Gruntz MRV
+/// algorithm (alias for `limit_inf` exposing the full symbolic result).
+pub fn gruntz_limit(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+) -> SymLimit? {
+  limit_inf_depth(arena, id, v, 6)
+}
+
+///|
+fn limit_inf_depth(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+  depth : Int32,
+) -> SymLimit? {
+  if depth <= 0 {
+    return None
+  }
   let s = arena.simplify(id)
   if is_free_of(arena, s, v) {
     return Some(Exact(s))
@@ -202,14 +271,15 @@ pub fn limit_inf(
       }
     }
     Exp(u) =>
-      match poly_deg_lead(arena, u, v) {
-        Some((d, lc)) if d >= 1 && lc < 0.0 => return Some(Exact(arena.int(0L)))
-        Some((d, lc)) if d >= 1 && lc > 0.0 => return Some(PosInf)
+      match limit_inf_depth(arena, u, v, depth - 1) {
+        Some(PosInf) => return Some(PosInf)
+        Some(NegInf) => return Some(Exact(arena.int(0L)))
+        Some(Exact(e)) => return Some(Exact(arena.exp(e)))
         _ => ()
       }
     Pow(b, e) if e < 0 =>
-      match poly_deg_lead(arena, b, v) {
-        Some((d, _)) if d >= 1 => return Some(Exact(arena.int(0L)))
+      match limit_inf_depth(arena, b, v, depth - 1) {
+        Some(PosInf) | Some(NegInf) => return Some(Exact(arena.int(0L)))
         _ => ()
       }
     _ => ()
@@ -227,6 +297,12 @@ pub fn limit_inf(
         }
       _ => ()
     }
+    // Check exponential dominance in numerator vs denominator via MRV depth.
+    let dn = exp_depth(arena, num, v)
+    let dd = exp_depth(arena, den, v)
+    if dd > dn && dd >= 1 {
+      return Some(Exact(arena.int(0L)))
+    }
   }
   // Pure polynomial
   if poly_deg_lead(arena, s, v) is Some((d, lc)) {
@@ -234,18 +310,6 @@ pub fn limit_inf(
       return Some(Exact(double_to_exact(arena, lc)))
     }
     return Some(if lc > 0.0 { PosInf } else { NegInf })
-  }
-  // Asymptotic numeric check for general expressions
-  let v1 = arena.eval(s, Map([(v, 20.0)]))
-  let v2 = arena.eval(s, Map([(v, 40.0)]))
-  if v2.is_nan() {
-    return None
-  }
-  if v2.is_inf() {
-    return Some(if v2 > 0.0 { PosInf } else { NegInf })
-  }
-  if (v2 - v1).abs() < 1.0e-6 {
-    return Some(Exact(double_to_exact(arena, v2)))
   }
   None
 }

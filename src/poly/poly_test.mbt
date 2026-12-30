@@ -171,3 +171,18 @@ test "poly_residual verifies solve_poly_system outputs" {
     assert_true(@poly.poly_residual(gens, sol) < 1.0e-6)
   }
 }
+
+///|
+test "fglm_to_lex and rur_isolate solve zero-dimensional systems" {
+  let x = @poly.Poly::var_sym("x")
+  let y = @poly.Poly::var_sym("y")
+  let one = @poly.Poly::const_int(1L)
+  let gens = [x.mul(x).add(y.mul(y)).sub(one), x.sub(y)]
+  let lex = @poly.fglm_to_lex(gens, ["x", "y"])
+  assert_true(lex.length() >= 2)
+  let sols = @poly.rur_isolate(gens, ["x", "y"])
+  assert_eq(sols.length(), 2)
+  for sol in sols {
+    assert_true(@poly.poly_residual(gens, sol) < 1.0e-6)
+  }
+}

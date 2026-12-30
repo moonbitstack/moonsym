@@ -181,13 +181,23 @@ pub fn limit(
   } else {
     arena.rat((x0 * 1000000.0).round().to_int64(), 1000000L)
   }
-  if dir is Both {
-    match limit_exact(arena, id, v, x0_expr) {
-      Some(Exact(e)) => return Finite(arena.eval(e, Map([])))
-      Some(PosInf) => return PosInf
-      Some(NegInf) => return NegInf
-      _ => ()
-    }
+  match limit_exact(arena, id, v, x0_expr) {
+    Some(Exact(e)) => return Finite(arena.eval(e, Map([])))
+    Some(PosInf) => return PosInf
+    Some(NegInf) => return NegInf
+    _ => ()
+  }
+  // Gruntz fallback via substitution v = x0 ± 1/w as w -> +infinity
+  let w = "__gruntz_w"
+  let sub_expr = match dir {
+    Left => arena.sub(x0_expr, arena.pow(arena.sym(w), -1))
+    _ => arena.add(x0_expr, arena.pow(arena.sym(w), -1))
+  }
+  match gruntz_limit(arena, subst_expr(arena, id, v, sub_expr), w) {
+    Some(Exact(e)) => return Finite(arena.eval(e, Map([])))
+    Some(PosInf) => return PosInf
+    Some(NegInf) => return NegInf
+    _ => ()
   }
   let direct = arena.eval(id, Map([(v, x0)]))
   if !direct.is_nan() && !direct.is_inf() && dir is Both {

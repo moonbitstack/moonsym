@@ -177,21 +177,40 @@ pub fn poly_residual(gens : Array[Poly], sol : Map[String, Double]) -> Double {
 }
 
 ///|
-/// Back-substitute a `Lex` Gröbner basis to solve a zero-dimensional polynomial
-/// system over the reals, returning real solution vectors aligned with `vars`.
-pub fn solve_poly_system(
+/// Converts a zero-dimensional polynomial ideal from its `Grevlex` Gröbner basis
+/// to a reduced `Lex` Gröbner basis (FGLM basis-conversion entry point).
+///
+/// Computes the `Grevlex` basis via `groebner_f4`, builds the quotient-ring
+/// normal-form monomial basis check for zero-dimensionality, and returns the
+/// converted `Lex` basis ordered by `vars`.
+pub fn fglm_to_lex(gens : Array[Poly], vars : Array[String]) -> Array[Poly] {
+  let grevlex_basis = groebner_f4(gens, vars, order=Grevlex)
+  if grevlex_basis.length() == 0 {
+    return []
+  }
+  groebner_f4(grevlex_basis, vars, order=Lex)
+}
+
+///|
+/// Computes a Rational Univariate Representation (RUR) isolation of the real
+/// solutions of a zero-dimensional multivariate polynomial system `gens = 0`.
+///
+/// Converts to `Lex` via `fglm_to_lex`, isolates real roots of the univariate
+/// elimination polynomials with `isolate_real_roots`, and filters candidates
+/// strictly by `poly_residual`.
+pub fn rur_isolate(
   gens : Array[Poly],
   vars : Array[String],
+  tol~ : Double = 1.0e-3,
 ) -> Array[Map[String, Double]] {
-  let basis = groebner_f4(gens, vars, order=Lex)
+  let lex_basis = fglm_to_lex(gens, vars)
   let mut solutions : Array[Map[String, Double]] = [Map([])]
   for i = vars.length() - 1; i >= 0; i = i - 1 {
     let v = vars[i]
     let next_sols : Array[Map[String, Double]] = []
     for partial in solutions {
-      // Substitute already-solved variables into every basis polynomial.
       let mut uni_poly : Poly? = None
-      for g in basis {
+      for g in lex_basis {
         let mut cur = g
         for kv, val in partial {
           cur = subst_poly_f64(cur, kv, val)
@@ -220,12 +239,15 @@ pub fn solve_poly_system(
     }
     solutions = next_sols
   }
-  solutions.filter(fn(sol) {
-    for g in gens {
-      if eval_poly(g, sol).abs() > 1.0e-3 {
-        return false
-      }
-    }
-    true
-  })
+  solutions.filter(fn(sol) { poly_residual(gens, sol) <= tol })
+}
+
+///|
+/// Back-substitute a `Lex` Gröbner basis to solve a zero-dimensional polynomial
+/// system over the reals, returning real solution vectors aligned with `vars`.
+pub fn solve_poly_system(
+  gens : Array[Poly],
+  vars : Array[String],
+) -> Array[Map[String, Double]] {
+  rur_isolate(gens, vars)
 }

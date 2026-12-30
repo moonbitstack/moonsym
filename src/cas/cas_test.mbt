@@ -296,3 +296,51 @@ test "special functions, Legendre ODE residual and orthogonality" {
   assert_true(close_cas(@cas.digamma_approx(1.0), -0.5772156649, tol=1.0e-5))
   assert_true(@cas.dirac_delta_approx(0.0, eps=0.01) > 50.0)
 }
+
+///|
+test "hermite_reduce and rothstein_trager integrate rational functions" {
+  let a = @expr.SymArena::new()
+  let x = @poly.Poly::var_sym("x")
+  let one = @poly.Poly::const_int(1L)
+  let two = @poly.Poly::const_int(2L)
+  let x2 = x.mul(x)
+  let env : Map[String, Double] = Map([("x", 1.5)])
+
+  // 1 / (x^2 + 2) -> (1/sqrt(2)) * atan(x/sqrt(2))
+  let d1 = x2.add(two)
+  let i1 = @cas.rothstein_trager(a, one, d1, "x").unwrap()
+  let f1_val = 1.0 / (1.5 * 1.5 + 2.0)
+  assert_true(close_cas(a.eval(@cas.diff(a, i1, "x"), env), f1_val, tol=1.0e-6))
+
+  // x / (x^4 + 1) -> (1/2) * atan(x^2)
+  let d2 = x2.mul(x2).add(one)
+  let i2 = @cas.integrate_rational(a, x, d2, "x").unwrap()
+  let f2_val = 1.5 / (1.5 * 1.5 * 1.5 * 1.5 + 1.0)
+  assert_true(close_cas(a.eval(@cas.diff(a, i2, "x"), env), f2_val, tol=1.0e-6))
+
+  // 1 / (x + 1)^2 via Hermite reduction -> -1/(x+1)
+  let d3 = x.add(one).mul(x.add(one))
+  let (rat_part, rem_num, _rem_den) = @cas.hermite_reduce(a, one, d3, "x")
+  assert_true(rem_num.is_zero())
+  assert_true(
+    close_cas(
+      a.eval(@cas.diff(a, rat_part, "x"), env),
+      1.0 / (2.5 * 2.5),
+      tol=1.0e-6,
+    ),
+  )
+}
+
+///|
+test "gruntz compare_mrv and gruntz_limit" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  assert_true(@cas.compare_mrv(a, a.exp(x), x, "x") > 0)
+  assert_true(@cas.compare_mrv(a, x, a.exp(x), "x") < 0)
+  assert_eq(@cas.compare_mrv(a, x, x, "x"), 0)
+  let inv_exp = a.exp(a.mul(a.int(-2L), x))
+  match @cas.gruntz_limit(a, inv_exp, "x") {
+    Some(Exact(e)) => assert_true(a.is_zero(e))
+    _ => assert_true(false)
+  }
+}

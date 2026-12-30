@@ -18,15 +18,46 @@ fn poly_to_expr(
 
 ///|
 /// Integrate a rational function `num / den` with respect to `v` using
-/// `@poly.apart` partial-fraction decomposition.
+/// Hermite rational reduction, Rothstein-Trager logarithmic integration, and
+/// `@poly.apart` partial-fraction fallback.
 pub fn integrate_rational(
   arena : @expr.SymArena,
   num : @poly.Poly,
   den : @poly.Poly,
   v : String,
 ) -> @expr.ExprId? {
-  let (poly_part, pf_terms) = @poly.apart(num, den, v)
+  let num_c = rp_from_poly(num, v)
+  let den_c = rp_from_poly(den, v)
+  if den_c.length() == 0 {
+    return None
+  }
+  let (q_c, r_c) = rp_div_rem(num_c, den_c)
   let mut acc = arena.int(0L)
+  if q_c.length() > 0 {
+    match integrate_expr(arena, rp_to_expr(arena, q_c, v), v) {
+      Some(iq) => acc = arena.add(acc, iq)
+      None => return None
+    }
+  }
+  if r_c.length() == 0 {
+    return Some(acc)
+  }
+  let (r_poly, den_scaled) = rp_to_poly_pair(r_c, den_c, v)
+  let (rat_part, rem_num, rem_den) = hermite_reduce(
+    arena, r_poly, den_scaled, v,
+  )
+  if !arena.is_zero(rat_part) {
+    acc = arena.add(acc, rat_part)
+  }
+  if !rem_num.is_zero() {
+    match rothstein_trager(arena, rem_num, rem_den, v) {
+      Some(log_part) => return Some(arena.add(acc, log_part))
+      None => ()
+    }
+  } else {
+    return Some(acc)
+  }
+  let (poly_part, pf_terms) = @poly.apart(rem_num, rem_den, v)
   if !poly_part.is_zero() {
     match integrate_expr(arena, poly_to_expr(arena, poly_part, v), v) {
       Some(ip) => acc = arena.add(acc, ip)

@@ -138,3 +138,20 @@ test "horner recurses inside trig nodes and flop_count tracks ops" {
     assert_true(close_cg(a.eval(h, env), a.eval(expr, env)))
   }
 }
+
+///|
+test "emit_mbt, emit_wgsl and emit_llvm_ir produce valid target code" {
+  let a = @expr.SymArena::new()
+  let x = a.sym("x")
+  let f = a.add(a.mul(x, x), a.sin(x))
+  let prog = @codegen.cse(a, [f])
+  let mbt = @codegen.emit_mbt(prog, ["x"], fn_name="fn_demo")
+  assert_true(mbt.contains("pub fn fn_demo(x : Double) -> Double"))
+  assert_true(mbt.contains("@math.sin"))
+  let wgsl = @codegen.emit_wgsl(prog, ["x"], fn_name="fn_demo")
+  assert_true(wgsl.contains("fn fn_demo(x: f32) -> f32"))
+  assert_true(wgsl.contains("sin("))
+  let llvm = @codegen.emit_llvm_ir(prog, ["x"], fn_name="fn_demo")
+  assert_true(llvm.contains("define double @fn_demo(double %x)"))
+  assert_true(llvm.contains("@llvm.sin.f64"))
+}

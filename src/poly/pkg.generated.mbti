@@ -16,6 +16,8 @@ pub fn factor(Poly, String) -> Array[Poly]
 
 pub fn factor_uni(Poly, String) -> (Int64, Int64, Array[Poly])
 
+pub fn fglm_to_lex(Array[Poly], Array[String]) -> Array[Poly]
+
 pub fn groebner(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -> Array[Poly]
 
 pub fn groebner_buchberger(Array[Poly], Array[String]) -> Array[Poly]
@@ -29,6 +31,8 @@ pub fn poly_gcd(Poly, Poly, String) -> Poly
 pub fn poly_residual(Array[Poly], Map[String, Double]) -> Double
 
 pub fn resultant(Poly, Poly, String) -> Int64
+
+pub fn rur_isolate(Array[Poly], Array[String], tol? : Double) -> Array[Map[String, Double]]
 
 pub fn solve_poly_system(Array[Poly], Array[String]) -> Array[Map[String, Double]]
 

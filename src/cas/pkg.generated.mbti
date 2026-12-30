@@ -16,6 +16,8 @@ pub fn chebyshev_u(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
 
 pub fn check_assumption_sat(String) -> Bool
 
+pub fn compare_mrv(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, depth? : Int32) -> Int32
+
 pub fn definite_integrate(@expr.SymArena, @expr.ExprId, String, Double, Double) -> Double?
 
 pub fn diff(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId
@@ -32,9 +34,13 @@ pub fn gamma_approx(Double) -> Double
 
 pub fn gamma_int(Int32) -> Int64
 
+pub fn gruntz_limit(@expr.SymArena, @expr.ExprId, String) -> SymLimit?
+
 pub fn heaviside(@expr.SymArena, @expr.ExprId) -> @expr.ExprId
 
 pub fn hermite_h(@expr.SymArena, Int32, @expr.ExprId) -> @expr.ExprId
+
+pub fn hermite_reduce(@expr.SymArena, @poly.Poly, @poly.Poly, String) -> (@expr.ExprId, @poly.Poly, @poly.Poly)
 
 pub fn integrate(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
 
@@ -69,6 +75,8 @@ pub fn residue(@expr.SymArena, @expr.ExprId, String, Double, pole_order? : Int32
 pub fn residue_exact(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, pole_order? : Int32) -> @expr.ExprId
 
 pub fn risch_lite(@expr.SymArena, @expr.ExprId, String) -> @expr.ExprId?
+
+pub fn rothstein_trager(@expr.SymArena, @poly.Poly, @poly.Poly, String) -> @expr.ExprId?
 
 pub fn taylor(@expr.SymArena, @expr.ExprId, String, Double, Int32) -> @expr.ExprId
 

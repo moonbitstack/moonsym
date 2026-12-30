@@ -12,6 +12,8 @@ pub fn compile_float_tape(@expr.SymArena, Array[@expr.ExprId], Array[String]) ->
 
 pub fn cse(@expr.SymArena, Array[@expr.ExprId]) -> CseProgram
 
+pub fn emit_llvm_ir(CseProgram, Array[String], fn_name? : String) -> String
+
 pub fn emit_mbt(CseProgram, Array[String], fn_name? : String) -> String
 
 pub fn emit_target(CseProgram, &CodegenTarget, Array[String], String) -> String
@@ -88,6 +90,11 @@ pub struct FloatWorkspace {
   regs : Array[Double]
 }
 pub fn FloatWorkspace::for_tape(FloatTape) -> Self
+
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct LlvmTarget {
+}
+pub impl CodegenTarget for LlvmTarget
 
 #derive(Default, Eq, @debug.Debug)
 pub(all) struct MbtTarget {

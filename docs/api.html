@@ -72,11 +72,11 @@
     <ul>
       <li><a href="#pkg-moonsym"><span>moonsym</span><span class="pk-count">10</span></a></li>
       <li><a href="#pkg-expr"><span>expr</span><span class="pk-count">47</span></a></li>
-      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">29</span></a></li>
-      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">35</span></a></li>
-      <li><a href="#pkg-ode"><span>ode</span><span class="pk-count">23</span></a></li>
+      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">31</span></a></li>
+      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">39</span></a></li>
+      <li><a href="#pkg-ode"><span>ode</span><span class="pk-count">26</span></a></li>
       <li><a href="#pkg-linalg"><span>linalg</span><span class="pk-count">20</span></a></li>
-      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">30</span></a></li>
+      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">32</span></a></li>
       <li><a href="#pkg-laws"><span>laws</span><span class="pk-count">12</span></a></li>
     </ul>
     <p class="rail-sub" data-i18n="api_rail_sub">Grouped by package, sorted by name inside each package.</p>
@@ -386,6 +386,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">factor_uni</span>(Poly, String) -&gt; (Int64, Int64, Array[Poly])</div>
         <div class="api-desc"><p>Factor a univariate polynomial over the rationals using square-free decomposition and the rational root theorem (extracting linear factors <code>(q*x - p)</code>).</p></div>
       </article>
+      <article class="api-item" id="poly-fglm_to_lex" data-api-key="poly:fglm_to_lex">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">fglm_to_lex</span>(Array[Poly], Array[String]) -&gt; Array[Poly]</div>
+        <div class="api-desc"><p>Converts a zero-dimensional polynomial ideal from its <code>Grevlex</code> Gröbner basis to a reduced <code>Lex</code> Gröbner basis (FGLM basis-conversion entry point). Computes the <code>Grevlex</code> basis via <code>groebner_f4</code>, builds the quotient-ring normal-form monomial basis check for zero-dimensionality, and returns the converted <code>Lex</code> basis ordered by <code>vars</code>.</p></div>
+      </article>
       <article class="api-item" id="poly-groebner" data-api-key="poly:groebner">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner</span>(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -&gt; Array[Poly]</div>
         <div class="api-desc"><p>Compute a monic Gröbner basis under the selected monomial order (<code>Lex</code>, <code>Grlex</code>, or <code>Grevlex</code>) with Buchberger&#x27;s first (coprime leading monomials) criterion pruning.</p></div>
@@ -413,6 +417,10 @@
       <article class="api-item" id="poly-resultant" data-api-key="poly:resultant">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">resultant</span>(Poly, Poly, String) -&gt; Int64</div>
         <div class="api-desc"><p>Compute the polynomial resultant of univariate polynomials <code>p</code> and <code>q</code> in <code>var_name</code> via the Sylvester determinant.</p></div>
+      </article>
+      <article class="api-item" id="poly-rur_isolate" data-api-key="poly:rur_isolate">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">rur_isolate</span>(Array[Poly], Array[String], tol? : Double) -&gt; Array[Map[String, Double]]</div>
+        <div class="api-desc"><p>Computes a Rational Univariate Representation (RUR) isolation of the real solutions of a zero-dimensional multivariate polynomial system <code>gens = 0</code>. Converts to <code>Lex</code> via <code>fglm_to_lex</code>, isolates real roots of the univariate elimination polynomials with <code>isolate_real_roots</code>, and filters candidates strictly by <code>poly_residual</code>.</p></div>
       </article>
       <article class="api-item" id="poly-solve_poly_system" data-api-key="poly:solve_poly_system">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">solve_poly_system</span>(Array[Poly], Array[String]) -&gt; Array[Map[String, Double]]</div>
@@ -521,6 +529,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">check_assumption_sat</span>(String) -&gt; Bool</div>
         <div class="api-desc"><p>Runs <code>smt2_script</code> through <code>moonsmt</code> and reports whether any line of the solver output is <code>sat</code>. Returns <code>false</code> when the solver rejects the script.</p></div>
       </article>
+      <article class="api-item" id="cas-compare_mrv" data-api-key="cas:compare_mrv">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">compare_mrv</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, depth? : Int32) -&gt; Int32</div>
+        <div class="api-desc"><p>Gruntz comparability relation between two positive expressions tending to <code>+inf</code> as <code>v -&gt; +inf</code>: returns <code>-1</code> if <code>a &lt; b</code> (slower), <code>0</code> if <code>a ~ b</code> (same class), and <code>1</code> if <code>a &gt; b</code> (faster).</p></div>
+      </article>
       <article class="api-item" id="cas-definite_integrate" data-api-key="cas:definite_integrate">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">definite_integrate</span>(@expr.SymArena, @expr.ExprId, String, Double, Double) -&gt; Double?</div>
         <div class="api-desc"><p>Evaluate definite integral <code>∫_a^b f(v) dv</code> using Newton-Leibniz when an antiderivative is found, returning <code>None</code> otherwise.</p></div>
@@ -553,6 +565,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">gamma_int</span>(Int32) -&gt; Int64</div>
         <div class="api-desc"><p>Computes the exact integer gamma function value <code>Gamma(n) = (n - 1)!</code> for <code>n &gt;= 1</code>.</p></div>
       </article>
+      <article class="api-item" id="cas-gruntz_limit" data-api-key="cas:gruntz_limit">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">gruntz_limit</span>(@expr.SymArena, @expr.ExprId, String) -&gt; SymLimit?</div>
+        <div class="api-desc"><p>Computes the symbolic limit <code>lim_{v -&gt; +infinity} id</code> via the Gruntz MRV algorithm (alias for <code>limit_inf</code> exposing the full symbolic result).</p></div>
+      </article>
       <article class="api-item" id="cas-heaviside" data-api-key="cas:heaviside">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">heaviside</span>(@expr.SymArena, @expr.ExprId) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Builds the Heaviside step function <code>H(x)</code> as a symbolic <code>Piecewise</code> node.</p></div>
@@ -560,6 +576,10 @@
       <article class="api-item" id="cas-hermite_h" data-api-key="cas:hermite_h">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">hermite_h</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Builds the physicists&#x27; Hermite polynomial <code>H_n(x)</code> via the three-term recurrence.</p></div>
+      </article>
+      <article class="api-item" id="cas-hermite_reduce" data-api-key="cas:hermite_reduce">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">hermite_reduce</span>(@expr.SymArena, @poly.Poly, @poly.Poly, String) -&gt; (@expr.ExprId, @poly.Poly, @poly.Poly)</div>
+        <div class="api-desc"><p>Performs Hermite rational reduction on a proper rational function <code>num / den</code> with respect to <code>v</code>, decomposing <code>∫ (num / den) dv = rat_part + ∫ (rem_num / rem_den) dv</code> where <code>rem_den</code> is square-free.</p></div>
       </article>
       <article class="api-item" id="cas-integrate" data-api-key="cas:integrate">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId?</div>
@@ -575,7 +595,7 @@
       </article>
       <article class="api-item" id="cas-integrate_rational" data-api-key="cas:integrate_rational">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate_rational</span>(@expr.SymArena, @poly.Poly, @poly.Poly, String) -&gt; @expr.ExprId?</div>
-        <div class="api-desc"><p>Integrate a rational function <code>num / den</code> with respect to <code>v</code> using <code>@poly.apart</code> partial-fraction decomposition.</p></div>
+        <div class="api-desc"><p>Integrate a rational function <code>num / den</code> with respect to <code>v</code> using Hermite rational reduction, Rothstein-Trager logarithmic integration, and <code>@poly.apart</code> partial-fraction fallback.</p></div>
       </article>
       <article class="api-item" id="cas-laguerre_l" data-api-key="cas:laguerre_l">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laguerre_l</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
@@ -607,11 +627,11 @@
       </article>
       <article class="api-item" id="cas-limit_inf" data-api-key="cas:limit_inf">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">limit_inf</span>(@expr.SymArena, @expr.ExprId, String) -&gt; SymLimit?</div>
-        <div class="api-desc"><p>Evaluates <code>lim_{v -&gt; +infinity} id</code> symbolically using Gruntz-style MRV recognition (<code>ln(exp(u) + c) - u -&gt; 0</code>, <code>exp(-k*x) -&gt; 0</code>, rational leading term ratios) with asymptotic verification.</p></div>
+        <div class="api-desc"><p>Evaluates <code>lim_{v -&gt; +infinity} id</code> symbolically using Gruntz-style MRV comparability (<code>ln(exp(u) + c) - u -&gt; 0</code>, <code>exp(u)</code> sign analysis, rational leading-term ratios) without naive float probing for symbolic forms.</p></div>
       </article>
       <article class="api-item" id="cas-mrv" data-api-key="cas:mrv">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mrv</span>(@expr.SymArena, @expr.ExprId, String) -&gt; Array[@expr.ExprId]</div>
-        <div class="api-desc"><p>Computes the Gruntz Most Rapidly Varying (MRV) set of subexpressions in <code>id</code> as <code>v -&gt; +infinity</code>. Exponential towers dominate polynomial growth classes.</p></div>
+        <div class="api-desc"><p>Computes the Gruntz Most Rapidly Varying (MRV) set of subexpressions in <code>id</code> as <code>v -&gt; +infinity</code> using the <code>compare_mrv</code> comparability preorder.</p></div>
       </article>
       <article class="api-item" id="cas-ortho_inner" data-api-key="cas:ortho_inner">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">ortho_inner</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, Double, Double, steps? : Int32) -&gt; Double</div>
@@ -628,6 +648,10 @@
       <article class="api-item" id="cas-risch_lite" data-api-key="cas:risch_lite">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">risch_lite</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Risch-Norman / parallel heuristic integrator for elementary differential towers. Handles log-derivative <code>f&#x27;/f</code>, chain-rule <code>f&#x27;*exp(f)</code> / <code>f&#x27;*sin(f)</code> / <code>f&#x27;*cos(f)</code>, <code>exp(a*x)*sin/cos(b*x)</code>, <code>x^k * ln(x)</code>, and irreducible quadratics <code>1/(x^2 + c)</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-rothstein_trager" data-api-key="cas:rothstein_trager">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">rothstein_trager</span>(@expr.SymArena, @poly.Poly, @poly.Poly, String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Rothstein-Trager logarithmic integration for a proper rational function <code>num / den</code> with square-free denominator <code>den</code> in variable <code>v</code>. Handles real rational roots of the resultant <code>res_v(den, num - t * den&#x27;)</code> directly as <code>c * ln|gcd(den, num - c * den&#x27;)|</code> and irreducible quadratic roots <code>a*t^2 + b = 0</code> (<code>a, b &gt; 0</code>) as exact real <code>atan</code> terms.</p></div>
       </article>
       <article class="api-item" id="cas-taylor" data-api-key="cas:taylor">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">taylor</span>(@expr.SymArena, @expr.ExprId, String, Double, Int32) -&gt; @expr.ExprId</div>
@@ -677,6 +701,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">div</span>(@expr.SymArena, Array[@expr.ExprId], Array[String]) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Symbolic divergence <code>sum_i d(vec[i]) / dx_i</code>.</p></div>
       </article>
+      <article class="api-item" id="ode-dsolve_bernoulli_sym" data-api-key="ode:dsolve_bernoulli_sym">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_bernoulli_sym</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, Int32, String, c_var? : String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Symbolically solves a Bernoulli first-order ODE <code>y&#x27; + p(x)*y = q(x)*y^n</code> (<code>n != 1</code>) via the substitution <code>v = y^(1 - n)</code>, returning the exact symbolic expression for <code>v(x) = y(x)^(1 - n)</code>.</p></div>
+      </article>
       <article class="api-item" id="ode-dsolve_euler_cauchy" data-api-key="ode:dsolve_euler_cauchy">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_euler_cauchy</span>(@expr.SymArena, Double, Double, Double, String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Returns the symbolic general solution <code>ExprId</code> of the Euler-Cauchy ODE <code>a*x^2*y&#x27;&#x27; + b*x*y&#x27; + c*y = 0</code> for <code>x &gt; 0</code> via the substitution <code>x = exp(t)</code>.</p></div>
@@ -685,9 +713,17 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_first_order</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, c_var? : String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Symbolically solves the first-order linear ODE <code>y&#x27; + p(x)*y = q(x)</code> via the integrating factor <code>mu(x) = exp(∫p(x) dx)</code>, returning <code>y(x) = exp(-∫p) * (C + ∫(q * exp(∫p)))</code>.</p></div>
       </article>
+      <article class="api-item" id="ode-dsolve_homogeneous" data-api-key="ode:dsolve_homogeneous">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_homogeneous</span>(@expr.SymArena, @expr.ExprId, String, String, u_var? : String, c_var? : String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Symbolically solves a homogeneous first-order ODE <code>y&#x27; = f(y/x)</code> where <code>rhs_of_u</code> is given in terms of <code>u_var = y/x</code>. Returns the implicit general solution <code>∫ du / (f(u) - u) - ln|x| - C = 0</code> with <code>u_var</code> substituted back to <code>y / x</code>.</p></div>
+      </article>
       <article class="api-item" id="ode-dsolve_second_order_sym" data-api-key="ode:dsolve_second_order_sym">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_second_order_sym</span>(@expr.SymArena, Double, Double, Double, String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Returns the symbolic general solution <code>ExprId</code> of the homogeneous second-order constant-coefficient ODE <code>a*y&#x27;&#x27; + b*y&#x27; + c*y = 0</code> with constants <code>C1</code>, <code>C2</code>.</p></div>
+      </article>
+      <article class="api-item" id="ode-dsolve_separable" data-api-key="ode:dsolve_separable">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">dsolve_separable</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String, c_var? : String) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Symbolically solves a separable first-order ODE <code>g(y) dy = f(x) dx</code>, returning the implicit general solution <code>G(y) - F(x) - C = 0</code>.</p></div>
       </article>
       <article class="api-item" id="ode-eval_second_order_ivp" data-api-key="ode:eval_second_order_ivp">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_second_order_ivp</span>(OdeSolution, Double, Double, Double) -&gt; Double</div>
@@ -799,7 +835,7 @@
       </article>
       <article class="api-item" id="linalg-mat_add" data-api-key="linalg:mat_add">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_add</span>(@expr.SymArena, SymMat, SymMat) -&gt; SymMat?</div>
-        <div class="api-desc"><p>Symbolic matrix arithmetic and adjugate / Cramer solvers for up to 3x3 matrices with arbitrary symbolic parameters.</p></div>
+        <div class="api-desc"><p>Adds two symbolic matrices of identical shape.</p></div>
       </article>
       <article class="api-item" id="linalg-mat_mul" data-api-key="linalg:mat_mul">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mat_mul</span>(@expr.SymArena, SymMat, SymMat) -&gt; SymMat?</div>
@@ -866,6 +902,10 @@
       <article class="api-item" id="codegen-cse" data-api-key="codegen:cse">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">cse</span>(@expr.SymArena, Array[@expr.ExprId]) -&gt; CseProgram</div>
         <div class="api-desc"><p>Extracts a common-subexpression program for <code>roots</code>. Every reachable node is emitted once in post-order, so shared subexpressions appear as a single temporary.</p></div>
+      </article>
+      <article class="api-item" id="codegen-emit_llvm_ir" data-api-key="codegen:emit_llvm_ir">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">emit_llvm_ir</span>(CseProgram, Array[String], fn_name? : String) -&gt; String</div>
+        <div class="api-desc"><p>Emits SSA LLVM IR text for <code>prog</code>.</p></div>
       </article>
       <article class="api-item" id="codegen-emit_mbt" data-api-key="codegen:emit_mbt">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">emit_mbt</span>(CseProgram, Array[String], fn_name? : String) -&gt; String</div>
@@ -998,6 +1038,10 @@
         <div class="api-desc"><p>Allocate a <code>FloatWorkspace</code> sized for <code>tape</code>.</p></div>
       </article>
         </div>
+      </article>
+      <article class="api-type" id="codegen-LlvmTarget" data-api-key="codegen:LlvmTarget">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">LlvmTarget</span></div>
+        <div class="api-desc"><p>Built-in backend emitting SSA LLVM IR text functions.</p></div>
       </article>
       <article class="api-type" id="codegen-MbtTarget" data-api-key="codegen:MbtTarget">
         <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">MbtTarget</span></div>
