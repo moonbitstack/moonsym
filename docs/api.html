@@ -71,13 +71,13 @@
     <span class="rail-title" data-i18n="api_rail_title">Package index</span>
     <ul>
       <li><a href="#pkg-moonsym"><span>moonsym</span><span class="pk-count">10</span></a></li>
-      <li><a href="#pkg-expr"><span>expr</span><span class="pk-count">37</span></a></li>
-      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">24</span></a></li>
-      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">12</span></a></li>
+      <li><a href="#pkg-expr"><span>expr</span><span class="pk-count">47</span></a></li>
+      <li><a href="#pkg-poly"><span>poly</span><span class="pk-count">28</span></a></li>
+      <li><a href="#pkg-cas"><span>cas</span><span class="pk-count">23</span></a></li>
       <li><a href="#pkg-ode"><span>ode</span><span class="pk-count">18</span></a></li>
-      <li><a href="#pkg-linalg"><span>linalg</span><span class="pk-count">11</span></a></li>
-      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">20</span></a></li>
-      <li><a href="#pkg-laws"><span>laws</span><span class="pk-count">5</span></a></li>
+      <li><a href="#pkg-linalg"><span>linalg</span><span class="pk-count">13</span></a></li>
+      <li><a href="#pkg-codegen"><span>codegen</span><span class="pk-count">29</span></a></li>
+      <li><a href="#pkg-laws"><span>laws</span><span class="pk-count">12</span></a></li>
     </ul>
     <p class="rail-sub" data-i18n="api_rail_sub">Grouped by package, sorted by name inside each package.</p>
   </aside>
@@ -140,7 +140,20 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">expr_cost</span>(SymArena, ExprId) -&gt; Int32</div>
         <div class="api-desc"><p>Estimate the structural AST cost of <code>id</code> for minimum-cost extraction.</p></div>
       </article>
+      <article class="api-item" id="expr-simplify_preset" data-api-key="expr:simplify_preset">
+        <div class="api-sig"><span class="kw">pub let</span> simplify_preset : SimplifyConfig</div>
+        <div class="api-desc"><p>Default simplification configuration preset.</p></div>
+      </article>
       <span class="api-group-title">Types</span>
+      <article class="api-type" id="expr-CostModel" data-api-key="expr:CostModel">
+        <div class="api-sig"><span class="kw">pub(open) trait</span> CostModel
+  fn node_cost(Self, SymArena, ExprId) -&gt; Int32</div>
+        <div class="api-desc"><p>Open cost model trait allowing callers to customize expression extraction weights.</p></div>
+      </article>
+      <article class="api-type" id="expr-DefaultCostModel" data-api-key="expr:DefaultCostModel">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">DefaultCostModel</span></div>
+        <div class="api-desc"><p>Default AST structural cost model used during simplification.</p></div>
+      </article>
       <article class="api-type" id="expr-ExprId" data-api-key="expr:ExprId">
         <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">ExprId</span>
   id : Int32</div>
@@ -173,6 +186,28 @@
   apply : (SymArena, ExprId) -&gt; ExprId?</div>
         <div class="api-desc"><p>A user-provided algebraic rewrite rule <code>(name, transform)</code> applied during simplification.</p></div>
       </article>
+      <article class="api-type" id="expr-RewriteStep" data-api-key="expr:RewriteStep">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">RewriteStep</span>
+  rule : String
+  from : ExprId
+  to : ExprId</div>
+        <div class="api-desc"><p>One recorded algebraic rewrite step produced by <code>explain_simplify</code>.</p></div>
+      </article>
+      <article class="api-type" id="expr-SimplifyConfig" data-api-key="expr:SimplifyConfig">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">SimplifyConfig</span>
+  max_iters : Int32
+  node_limit : Int32
+  use_egraph : Bool
+  explanations : Bool</div>
+        <div class="api-desc"><p>Configuration controlling symbolic simplification and e-graph saturation budgets.</p></div>
+        <div class="method-block">
+          <h4>Methods</h4>
+      <article class="api-item" id="expr-SimplifyConfig--resolve" data-api-key="expr:SimplifyConfig::resolve">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SimplifyConfig::resolve</span>(config? : Self, max_iters? : Int32, node_limit? : Int32, use_egraph? : Bool, explanations? : Bool, wins? : @moonknob.Wins) -&gt; Self</div>
+        <div class="api-desc"><p>Resolves a <code>SimplifyConfig</code> by layering <code>Preset &lt; config &lt; flat</code> optional overrides.</p></div>
+      </article>
+        </div>
+      </article>
       <article class="api-type" id="expr-SymArena" data-api-key="expr:SymArena">
         <div class="api-sig"><span class="kw">pub struct</span> SymArena
   nodes : Array[ExprNode]</div>
@@ -195,6 +230,10 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::asin</span>(Self, ExprId) -&gt; ExprId</div>
         <div class="api-desc"><p>Builds <code>asin(a)</code>; <code>asin(0)</code> folds to zero.</p></div>
       </article>
+      <article class="api-item" id="expr-SymArena--at" data-api-key="expr:SymArena::at">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::at</span>(Self, ExprId) -&gt; ExprNode</div>
+        <div class="api-desc"><p>Indexes into the arena to retrieve the node stored at <code>id</code>.</p></div>
+      </article>
       <article class="api-item" id="expr-SymArena--atan" data-api-key="expr:SymArena::atan">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::atan</span>(Self, ExprId) -&gt; ExprId</div>
         <div class="api-desc"><p>Builds <code>atan(a)</code>; <code>atan(0)</code> folds to zero.</p></div>
@@ -211,9 +250,17 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::eval</span>(Self, ExprId, Map[String, Double]) -&gt; Double</div>
         <div class="api-desc"><p>Evaluates <code>id</code> under <code>env</code>. Symbols missing from <code>env</code> evaluate to <code>0.0</code>; rationals and functions use <code>Double</code> arithmetic.</p></div>
       </article>
+      <article class="api-item" id="expr-SymArena--eval_exact" data-api-key="expr:SymArena::eval_exact">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::eval_exact</span>(Self, ExprId, Map[String, @moonnum.Fraction]) -&gt; @moonnum.Fraction?</div>
+        <div class="api-desc"><p>Evaluates <code>id</code> exactly using arbitrary-precision <code>@moonnum.Fraction</code> when the expression consists solely of rational constants, arithmetic, integer powers, <code>abs</code>, and symbols present in <code>env</code>.</p></div>
+      </article>
       <article class="api-item" id="expr-SymArena--exp" data-api-key="expr:SymArena::exp">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::exp</span>(Self, ExprId) -&gt; ExprId</div>
         <div class="api-desc"><p>Builds <code>exp(a)</code>; <code>exp(0)</code> folds to one.</p></div>
+      </article>
+      <article class="api-item" id="expr-SymArena--explain_simplify" data-api-key="expr:SymArena::explain_simplify">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::explain_simplify</span>(Self, ExprId, cost? : &amp;CostModel, config? : SimplifyConfig, custom_rules? : Array[RewriteRule]) -&gt; (ExprId, Array[RewriteStep])</div>
+        <div class="api-desc"><p>Simplifies <code>id</code> using <code>cost</code>, <code>config</code>, and optional <code>custom_rules</code>, returning the simplified expression and recording proof steps in <code>@moonstl/egraph.Egglog</code>.</p></div>
       </article>
       <article class="api-item" id="expr-SymArena--int" data-api-key="expr:SymArena::int">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::int</span>(Self, Int64) -&gt; ExprId</div>
@@ -265,11 +312,15 @@
       </article>
       <article class="api-item" id="expr-SymArena--simplify" data-api-key="expr:SymArena::simplify">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::simplify</span>(Self, ExprId, custom_rules? : Array[RewriteRule], max_iters? : Int32) -&gt; ExprId</div>
-        <div class="api-desc"><p>Simplify <code>id</code> to a lower-cost equivalent expression using algebraic folding, inverse-function cancellation (<code>exp(ln(x))</code>, <code>ln(exp(x))</code>), Pythagorean identity, and optional user-supplied <code>custom_rules</code>.</p></div>
+        <div class="api-desc"><p>Simplify <code>id</code> to a lower-cost equivalent expression using algebraic folding, inverse-function cancellation (<code>exp(ln(x))</code>, <code>ln(exp(x))</code>), Pythagorean and hyperbolic identities, and optional user-supplied <code>custom_rules</code>.</p></div>
       </article>
       <article class="api-item" id="expr-SymArena--simplify_egraph_equiv" data-api-key="expr:SymArena::simplify_egraph_equiv">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::simplify_egraph_equiv</span>(Self, ExprId, ExprId) -&gt; Bool</div>
-        <div class="api-desc"><p>Decides whether <code>a</code> and <code>b</code> are equal under the e-graph rewrite rules. The arena is lowered to a <code>moonstl/egraph</code> e-graph and saturated with the <code>add-zero</code>, <code>mul-one</code> and <code>mul-zero</code> rules. The check gives up and returns <code>false</code> if saturation exceeds its node or iteration budget.</p></div>
+        <div class="api-desc"><p>Decides whether <code>a</code> and <code>b</code> are equal under the e-graph rewrite rules. The arena is lowered to a <code>moonstl/egraph</code> e-graph and saturated with the <code>add-zero</code>, <code>mul-one</code>, <code>mul-zero</code>, and commutativity rules. The check gives up and returns <code>false</code> if saturation exceeds its node or iteration budget.</p></div>
+      </article>
+      <article class="api-item" id="expr-SymArena--simplify_with" data-api-key="expr:SymArena::simplify_with">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::simplify_with</span>(Self, ExprId, cost? : &amp;CostModel, config? : SimplifyConfig, custom_rules? : Array[RewriteRule]) -&gt; ExprId</div>
+        <div class="api-desc"><p>Simplifies <code>id</code> using a custom <code>CostModel</code> and <code>@moonknob</code>-resolved <code>SimplifyConfig</code>.</p></div>
       </article>
       <article class="api-item" id="expr-SymArena--sin" data-api-key="expr:SymArena::sin">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">SymArena::sin</span>(Self, ExprId) -&gt; ExprId</div>
@@ -319,6 +370,14 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">apart</span>(Poly, Poly, String) -&gt; (Poly, Array[PartialFractionTerm])</div>
         <div class="api-desc"><p>Compute partial fraction decomposition of a proper rational function <code>num / den</code> over distinct linear rational roots of <code>den</code> in <code>var_name</code>.</p></div>
       </article>
+      <article class="api-item" id="poly-eval_poly" data-api-key="poly:eval_poly">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_poly</span>(Poly, Map[String, Double]) -&gt; Double</div>
+        <div class="api-desc"><p>Evaluate a multivariate <code>Poly</code> at a variable assignment <code>env</code>.</p></div>
+      </article>
+      <article class="api-item" id="poly-f4_macaulay_step" data-api-key="poly:f4_macaulay_step">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">f4_macaulay_step</span>(Array[(Poly, Poly)], Array[Poly], Array[String], MonomialOrder) -&gt; Array[Poly]</div>
+        <div class="api-desc"><p>Symbolic preprocessing + sparse Macaulay matrix reduction step of Faugère&#x27;s F4 algorithm.</p></div>
+      </article>
       <article class="api-item" id="poly-factor" data-api-key="poly:factor">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">factor</span>(Poly, String) -&gt; Array[Poly]</div>
         <div class="api-desc"><p>Factor a polynomial <code>p</code> over the rationals in its primary variable (or return <code>[p]</code> if multivariate).</p></div>
@@ -328,16 +387,20 @@
         <div class="api-desc"><p>Factor a univariate polynomial over the rationals using square-free decomposition and the rational root theorem (extracting linear factors <code>(q*x - p)</code>).</p></div>
       </article>
       <article class="api-item" id="poly-groebner" data-api-key="poly:groebner">
-        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner</span>(Array[Poly], Array[String], order? : MonomialOrder) -&gt; Array[Poly]</div>
-        <div class="api-desc"><p>Compute a monic Gröbner basis under the selected monomial order (<code>Lex</code>, <code>Grlex</code>, or <code>Grevlex</code>).</p></div>
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner</span>(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -&gt; Array[Poly]</div>
+        <div class="api-desc"><p>Compute a monic Gröbner basis under the selected monomial order (<code>Lex</code>, <code>Grlex</code>, or <code>Grevlex</code>) with Buchberger&#x27;s first (coprime leading monomials) criterion pruning.</p></div>
       </article>
       <article class="api-item" id="poly-groebner_buchberger" data-api-key="poly:groebner_buchberger">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner_buchberger</span>(Array[Poly], Array[String]) -&gt; Array[Poly]</div>
         <div class="api-desc"><p>Computes a monic Gröbner basis of <code>gens</code> with Buchberger&#x27;s algorithm. Uses lexicographic order over <code>vars</code>; the basis is capped at 16 elements to keep interactive calls bounded.</p></div>
       </article>
       <article class="api-item" id="poly-groebner_f4" data-api-key="poly:groebner_f4">
-        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner_f4</span>(Array[Poly], Array[String], order? : MonomialOrder) -&gt; Array[Poly]</div>
-        <div class="api-desc"><p>Compute a reduced Gröbner basis via F4-style batch S-polynomial selection and inter-reduction.</p></div>
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">groebner_f4</span>(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -&gt; Array[Poly]</div>
+        <div class="api-desc"><p>Compute a reduced Gröbner basis via Faugère&#x27;s F4 symbolic preprocessing, sparse Macaulay matrix Gaussian elimination, and inter-reduction.</p></div>
+      </article>
+      <article class="api-item" id="poly-isolate_real_roots" data-api-key="poly:isolate_real_roots">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">isolate_real_roots</span>(Poly, String, tol? : Double) -&gt; Array[Double]</div>
+        <div class="api-desc"><p>Isolate and refine real roots of a univariate polynomial <code>p(var_name) = 0</code> using exact rational root factoring plus bracketed bisection on square-free parts.</p></div>
       </article>
       <article class="api-item" id="poly-poly_gcd" data-api-key="poly:poly_gcd">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">poly_gcd</span>(Poly, Poly, String) -&gt; Poly</div>
@@ -346,6 +409,10 @@
       <article class="api-item" id="poly-resultant" data-api-key="poly:resultant">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">resultant</span>(Poly, Poly, String) -&gt; Int64</div>
         <div class="api-desc"><p>Compute the polynomial resultant of univariate polynomials <code>p</code> and <code>q</code> in <code>var_name</code> via the Sylvester determinant.</p></div>
+      </article>
+      <article class="api-item" id="poly-solve_poly_system" data-api-key="poly:solve_poly_system">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">solve_poly_system</span>(Array[Poly], Array[String]) -&gt; Array[Map[String, Double]]</div>
+        <div class="api-desc"><p>Back-substitute a <code>Lex</code> Gröbner basis to solve a zero-dimensional polynomial system over the reals, returning real solution vectors aligned with <code>vars</code>.</p></div>
       </article>
       <article class="api-item" id="poly-sqf_list" data-api-key="poly:sqf_list">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">sqf_list</span>(Poly, String) -&gt; Array[(Poly, Int32)]</div>
@@ -434,6 +501,10 @@
       <div class="pkg-head"><span class="pkg-index">04</span><h2>cas</h2><code class="pkg-path">moonbitstack/moonsym/cas</code></div>
       <p class="pkg-desc">Symbolic differentiation, antiderivative rules, Taylor expansion and SMT assumption checks.</p>
       <span class="api-group-title">Values</span>
+      <article class="api-item" id="cas-chebyshev_t" data-api-key="cas:chebyshev_t">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">chebyshev_t</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the Chebyshev polynomial of the first kind <code>T_n(x)</code> via the three-term recurrence.</p></div>
+      </article>
       <article class="api-item" id="cas-check_assumption_sat" data-api-key="cas:check_assumption_sat">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">check_assumption_sat</span>(String) -&gt; Bool</div>
         <div class="api-desc"><p>Runs <code>smt2_script</code> through <code>moonsmt</code> and reports whether any line of the solver output is <code>sat</code>. Returns <code>false</code> when the solver rejects the script.</p></div>
@@ -446,9 +517,33 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">diff</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId</div>
         <div class="api-desc"><p>Differentiates <code>id</code> with respect to the variable <code>v</code>. Applies the sum, product, power, trigonometric, hyperbolic, inverse trigonometric, exponential, logarithm, absolute-value and piecewise rules.</p></div>
       </article>
+      <article class="api-item" id="cas-erf_approx" data-api-key="cas:erf_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">erf_approx</span>(Double) -&gt; Double</div>
+        <div class="api-desc"><p>High-accuracy numerical approximation of the Gauss error function <code>erf(x)</code> (Abramowitz &amp; Stegun 7.1.26, max error &lt; 1.5e-7).</p></div>
+      </article>
+      <article class="api-item" id="cas-erfc_approx" data-api-key="cas:erfc_approx">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">erfc_approx</span>(Double) -&gt; Double</div>
+        <div class="api-desc"><p>High-accuracy numerical approximation of the complementary error function <code>erfc(x) = 1 - erf(x)</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-gamma_int" data-api-key="cas:gamma_int">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">gamma_int</span>(Int32) -&gt; Int64</div>
+        <div class="api-desc"><p>Computes the exact integer gamma function value <code>Gamma(n) = (n - 1)!</code> for <code>n &gt;= 1</code>.</p></div>
+      </article>
+      <article class="api-item" id="cas-heaviside" data-api-key="cas:heaviside">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">heaviside</span>(@expr.SymArena, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the Heaviside step function <code>H(x)</code> as a symbolic <code>Piecewise</code> node.</p></div>
+      </article>
+      <article class="api-item" id="cas-hermite_h" data-api-key="cas:hermite_h">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">hermite_h</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the physicists&#x27; Hermite polynomial <code>H_n(x)</code> via the three-term recurrence.</p></div>
+      </article>
       <article class="api-item" id="cas-integrate" data-api-key="cas:integrate">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Computes an antiderivative of <code>id</code> with respect to <code>v</code>. Delegates to <code>integrate_expr</code> in <code>integrate.mbt</code>, supporting constants, powers, trigonometric/hyperbolic/exponential/logarithm forms, rational partial-fraction integration, integration by parts, and linear substitution.</p></div>
+      </article>
+      <article class="api-item" id="cas-integrate_exact_definite" data-api-key="cas:integrate_exact_definite">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate_exact_definite</span>(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, @expr.ExprId) -&gt; @expr.ExprId?</div>
+        <div class="api-desc"><p>Computes a closed-form symbolic definite integral <code>∫_a^b f(v) dv</code> returning <code>ExprId?</code>.</p></div>
       </article>
       <article class="api-item" id="cas-integrate_expr" data-api-key="cas:integrate_expr">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate_expr</span>(@expr.SymArena, @expr.ExprId, String) -&gt; @expr.ExprId?</div>
@@ -458,13 +553,25 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">integrate_rational</span>(@expr.SymArena, @poly.Poly, @poly.Poly, String) -&gt; @expr.ExprId?</div>
         <div class="api-desc"><p>Integrate a rational function <code>num / den</code> with respect to <code>v</code> using <code>@poly.apart</code> partial-fraction decomposition.</p></div>
       </article>
+      <article class="api-item" id="cas-laguerre_l" data-api-key="cas:laguerre_l">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laguerre_l</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the Laguerre polynomial <code>L_n(x)</code> via the three-term recurrence.</p></div>
+      </article>
       <article class="api-item" id="cas-laurent" data-api-key="cas:laurent">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laurent</span>(@expr.SymArena, @expr.ExprId, String, Double, Int32, pole_order? : Int32) -&gt; Array[(Int32, Double)]</div>
         <div class="api-desc"><p>Compute a Laurent series expansion <code>sum_{k=-pole_order}^{order} c_k * (v - x0)^k</code> returned as <code>(exponent, coefficient)</code> pairs.</p></div>
       </article>
+      <article class="api-item" id="cas-legendre_p" data-api-key="cas:legendre_p">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">legendre_p</span>(@expr.SymArena, Int32, @expr.ExprId) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Builds the Legendre polynomial <code>P_n(x)</code> symbolically via the three-term recurrence.</p></div>
+      </article>
       <article class="api-item" id="cas-limit" data-api-key="cas:limit">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">limit</span>(@expr.SymArena, @expr.ExprId, String, Double, dir? : LimitDir) -&gt; LimitValue</div>
-        <div class="api-desc"><p>Evaluate the limit <code>lim_{v -&gt; x0} expr</code> using direct substitution, L&#x27;Hôpital-style symbolic refinement for <code>0/0</code> forms, and Gruntz-inspired asymptotic probe sequences along <code>dir</code>.</p></div>
+        <div class="api-desc"><p>Evaluate the limit <code>lim_{v -&gt; x0} expr</code> using exact iterated L&#x27;Hôpital refinement for <code>0/0</code> forms first, falling back to directional asymptotic probes.</p></div>
+      </article>
+      <article class="api-item" id="cas-limit_exact" data-api-key="cas:limit_exact">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">limit_exact</span>(@expr.SymArena, @expr.ExprId, String, @expr.ExprId, max_lhopital? : Int32) -&gt; SymLimit?</div>
+        <div class="api-desc"><p>Evaluates <code>lim_{v -&gt; x0} id</code> symbolically using exact substitution and iterated L&#x27;Hôpital differentiation for <code>0/0</code> indeterminate forms (avoiding catastrophic floating-point cancellation on forms such as <code>(exp(x) - 1 - x - x^2/2) / x^3</code> or <code>(sin(x) - x) / x^3</code>).</p></div>
       </article>
       <article class="api-item" id="cas-residue" data-api-key="cas:residue">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">residue</span>(@expr.SymArena, @expr.ExprId, String, Double, pole_order? : Int32) -&gt; Double</div>
@@ -487,7 +594,15 @@
   Finite(Double)
   PosInf
   NegInf</div>
-        <div class="api-desc"><p>Result of evaluating a symbolic limit.</p></div>
+        <div class="api-desc"><p>Result of evaluating a numeric limit.</p></div>
+      </article>
+      <article class="api-type" id="cas-SymLimit" data-api-key="cas:SymLimit">
+        <div class="api-sig"><span class="kw">pub(all) enum</span> <span class="fn">SymLimit</span>
+  Exact(@expr.ExprId)
+  PosInf
+  NegInf
+  Oscillating</div>
+        <div class="api-desc"><p>Result of evaluating an exact symbolic limit.</p></div>
       </article>
     </section>
     <section class="api-pkg" id="pkg-ode" data-api-pkg="moonbitstack/moonsym/ode">
@@ -524,7 +639,7 @@
       </article>
       <article class="api-item" id="ode-is_exact" data-api-key="ode:is_exact">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">is_exact</span>(@expr.SymArena, @expr.ExprId, @expr.ExprId, String, String) -&gt; Bool</div>
-        <div class="api-desc"><p>Verify whether <code>M(x, y) dx + N(x, y) dy = 0</code> is an exact differential equation (<code>dM/dy == dN/dx</code>) via numeric sampling of symbolic partial derivatives.</p></div>
+        <div class="api-desc"><p>Verify whether <code>M(x, y) dx + N(x, y) dy = 0</code> is an exact differential equation (<code>dM/dy == dN/dx</code>) via symbolic simplification first, then numeric sampling.</p></div>
       </article>
       <article class="api-item" id="ode-laplacian" data-api-key="ode:laplacian">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">laplacian</span>(@expr.SymArena, @expr.ExprId, Array[String]) -&gt; @expr.ExprId</div>
@@ -592,11 +707,15 @@
       </article>
       <article class="api-item" id="linalg-eigenvalues_exact" data-api-key="linalg:eigenvalues_exact">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eigenvalues_exact</span>(@expr.SymArena, SymMat) -&gt; Array[Double]</div>
-        <div class="api-desc"><p>Compute closed-form exact eigenvalues for 1x1 and 2x2 rational matrices.</p></div>
+        <div class="api-desc"><p>Compute closed-form exact eigenvalues for 1x1 and 2x2 matrices.</p></div>
       </article>
       <article class="api-item" id="linalg-inv" data-api-key="linalg:inv">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">inv</span>(@expr.SymArena, SymMat) -&gt; SymMat?</div>
-        <div class="api-desc"><p>Compute the exact inverse <code>A^(-1)</code> of a square rational matrix via Gauss-Jordan elimination.</p></div>
+        <div class="api-desc"><p>Compute the exact inverse <code>A^(-1)</code> of a square matrix. Uses Gauss-Jordan elimination for constant rational matrices and closed-form symbolic adjugate inversion for 1x1 and 2x2 symbolic matrices.</p></div>
+      </article>
+      <article class="api-item" id="linalg-jordan_form" data-api-key="linalg:jordan_form">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">jordan_form</span>(@expr.SymArena, SymMat) -&gt; JordanForm?</div>
+        <div class="api-desc"><p>Computes the Jordan canonical form <code>(P, J)</code> satisfying <code>A = P * J * P^(-1)</code> for 1x1 and 2x2 rational matrices with real rational eigenvalues.</p></div>
       </article>
       <article class="api-item" id="linalg-nullspace" data-api-key="linalg:nullspace">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">nullspace</span>(@expr.SymArena, SymMat) -&gt; Array[Array[@expr.ExprId]]</div>
@@ -611,6 +730,12 @@
         <div class="api-desc"><p>Solve an exact rational linear system <code>A * x = b</code> via Gauss-Jordan elimination, returning <code>None</code> if singular or inconsistent.</p></div>
       </article>
       <span class="api-group-title">Types</span>
+      <article class="api-type" id="linalg-JordanForm" data-api-key="linalg:JordanForm">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">JordanForm</span>
+  p : SymMat
+  j : SymMat</div>
+        <div class="api-desc"><p>Jordan canonical decomposition <code>A = P * J * P^(-1)</code>.</p></div>
+      </article>
       <article class="api-type" id="linalg-SymMat" data-api-key="linalg:SymMat">
         <div class="api-sig"><span class="kw">pub struct</span> SymMat
   rows : Int32
@@ -642,6 +767,18 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">cse</span>(@expr.SymArena, Array[@expr.ExprId]) -&gt; CseProgram</div>
         <div class="api-desc"><p>Extracts a common-subexpression program for <code>roots</code>. Every reachable node is emitted once in post-order, so shared subexpressions appear as a single temporary.</p></div>
       </article>
+      <article class="api-item" id="codegen-emit_mbt" data-api-key="codegen:emit_mbt">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">emit_mbt</span>(CseProgram, Array[String], fn_name? : String) -&gt; String</div>
+        <div class="api-desc"><p>Emits standalone MoonBit <code>.mbt</code> source for <code>prog</code>.</p></div>
+      </article>
+      <article class="api-item" id="codegen-emit_target" data-api-key="codegen:emit_target">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">emit_target</span>(CseProgram, &amp;CodegenTarget, Array[String], String) -&gt; String</div>
+        <div class="api-desc"><p>Emits <code>prog</code> using any implementation of <code>CodegenTarget</code>.</p></div>
+      </article>
+      <article class="api-item" id="codegen-emit_wgsl" data-api-key="codegen:emit_wgsl">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">emit_wgsl</span>(CseProgram, Array[String], fn_name? : String) -&gt; String</div>
+        <div class="api-desc"><p>Emits WGSL shader source for <code>prog</code>.</p></div>
+      </article>
       <article class="api-item" id="codegen-eval_grad" data-api-key="codegen:eval_grad">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_grad</span>(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Double]) -&gt; Array[Double]</div>
         <div class="api-desc"><p>Compile and evaluate the symbolic gradient vector of scalar <code>expr</code> at <code>args</code>.</p></div>
@@ -657,6 +794,10 @@
       <article class="api-item" id="codegen-eval_sparse_jacobian" data-api-key="codegen:eval_sparse_jacobian">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">eval_sparse_jacobian</span>(@expr.SymArena, Array[SparseEntry], Array[String], ArrayView[Double]) -&gt; Array[Double]</div>
         <div class="api-desc"><p>Compile and evaluate the nonzero numerical values of <code>sparse_jacobian</code> at <code>args</code>.</p></div>
+      </article>
+      <article class="api-item" id="codegen-horner" data-api-key="codegen:horner">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">horner</span>(@expr.SymArena, @expr.ExprId, Array[String]) -&gt; @expr.ExprId</div>
+        <div class="api-desc"><p>Applies greedy multivariate Horner factorization to <code>id</code> over <code>vars</code>, recursively pulling out the variable appearing in the most additive terms.</p></div>
       </article>
       <article class="api-item" id="codegen-lower_f64_to_ir" data-api-key="codegen:lower_f64_to_ir">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">lower_f64_to_ir</span>(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -&gt; @ir.Module raise @ir.Refused</div>
@@ -674,6 +815,14 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">lower_i32_to_wasm</span>(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -&gt; Bytes raise @ir.Refused</div>
         <div class="api-desc"><p>Lowers <code>id</code> to a WebAssembly binary. Builds the <code>Int32</code> IR with optimization enabled and emits Wasm bytes.</p></div>
       </article>
+      <article class="api-item" id="codegen-mul_count" data-api-key="codegen:mul_count">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">mul_count</span>(@expr.SymArena, @expr.ExprId) -&gt; Int32</div>
+        <div class="api-desc"><p>Counts the total number of multiplications required to evaluate <code>id</code> (counting <code>Pow(b, e)</code> for <code>|e| &gt; 1</code> as <code>|e| - 1</code> multiplications).</p></div>
+      </article>
+      <article class="api-item" id="codegen-optimize_cse" data-api-key="codegen:optimize_cse">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">optimize_cse</span>(@expr.SymArena, Array[@expr.ExprId], Array[String]) -&gt; CseProgram</div>
+        <div class="api-desc"><p>Optimizes <code>roots</code> with greedy multivariate Horner factorization followed by topological common-subexpression elimination (<code>cse</code>).</p></div>
+      </article>
       <article class="api-item" id="codegen-sparse_hessian" data-api-key="codegen:sparse_hessian">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">sparse_hessian</span>(@expr.SymArena, @expr.ExprId, Array[String]) -&gt; Array[SparseEntry]</div>
         <div class="api-desc"><p>Builds the upper-triangular sparse Hessian of <code>f</code> with respect to <code>vars</code>. Only entries on or above the diagonal with a nonzero second derivative are returned.</p></div>
@@ -683,6 +832,12 @@
         <div class="api-desc"><p>Builds the sparse Jacobian of <code>funcs</code> with respect to <code>vars</code>. Row <code>r</code> corresponds to <code>funcs[r]</code>, column <code>c</code> to <code>vars[c]</code>; entries whose partial derivative is zero are omitted.</p></div>
       </article>
       <span class="api-group-title">Types</span>
+      <article class="api-type" id="codegen-CodegenTarget" data-api-key="codegen:CodegenTarget">
+        <div class="api-sig"><span class="kw">pub(open) trait</span> CodegenTarget
+  fn target_name(Self) -&gt; String
+  fn emit_program(Self, CseProgram, Array[String], String) -&gt; String</div>
+        <div class="api-desc"><p>Open code-generation backend trait accepting an optimized <code>CseProgram</code>.</p></div>
+      </article>
       <article class="api-type" id="codegen-CseProgram" data-api-key="codegen:CseProgram">
         <div class="api-sig"><span class="kw">pub struct</span> CseProgram
   temps : Array[(@expr.ExprId, @expr.ExprNode)]
@@ -740,12 +895,20 @@
       </article>
         </div>
       </article>
+      <article class="api-type" id="codegen-MbtTarget" data-api-key="codegen:MbtTarget">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">MbtTarget</span></div>
+        <div class="api-desc"><p>Built-in backend emitting standalone MoonBit <code>.mbt</code> functions with zero external deps.</p></div>
+      </article>
       <article class="api-type" id="codegen-SparseEntry" data-api-key="codegen:SparseEntry">
         <div class="api-sig"><span class="kw">pub struct</span> SparseEntry
   row : Int32
   col : Int32
   expr : @expr.ExprId</div>
         <div class="api-desc"><p>One nonzero entry of a sparse matrix together with its symbolic value.</p></div>
+      </article>
+      <article class="api-type" id="codegen-WgslTarget" data-api-key="codegen:WgslTarget">
+        <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">WgslTarget</span></div>
+        <div class="api-desc"><p>Built-in backend emitting WGSL compute-shader helper functions.</p></div>
       </article>
     </section>
     <section class="api-pkg" id="pkg-laws" data-api-pkg="moonbitstack/moonsym/laws">
@@ -760,9 +923,37 @@
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_diff_power_deg</span>(Int32) -&gt; Bool</div>
         <div class="api-desc"><p>Power rule differentiation reduces polynomial degree by 1 for n &gt;= 1.</p></div>
       </article>
+      <article class="api-item" id="laws-law_f4_row_bound" data-api-key="laws:law_f4_row_bound">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_f4_row_bound</span>(Int32, Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Macaulay matrix preprocessing row count is bounded by batch pairs times 2 plus reducers.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_hessian_upper_bound" data-api-key="laws:law_hessian_upper_bound">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_hessian_upper_bound</span>(Int32, Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Upper-triangular sparse Hessian of n variables has at most n*(n+1)/2 entries.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_horner_mul_bound" data-api-key="laws:law_horner_mul_bound">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_horner_mul_bound</span>(Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Horner factorization of a degree-d univariate polynomial uses d multiplications.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_integrate_power_deg" data-api-key="laws:law_integrate_power_deg">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_integrate_power_deg</span>(Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Power rule integration increases polynomial degree by 1 for n &gt;= 0.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_jacobian_bound" data-api-key="laws:law_jacobian_bound">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_jacobian_bound</span>(Int32, Int32, Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Sparse Jacobian of m outputs over n inputs has at most m * n entries.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_jordan_block_count" data-api-key="laws:law_jordan_block_count">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_jordan_block_count</span>(Int32, Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Jordan block count for an n-by-n matrix is between 1 and n inclusive.</p></div>
+      </article>
       <article class="api-item" id="laws-law_poly_mul_deg" data-api-key="laws:law_poly_mul_deg">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_poly_mul_deg</span>(Int32, Int32) -&gt; Bool</div>
         <div class="api-desc"><p>Product of two univariate polynomials of degrees da and db has degree da + db.</p></div>
+      </article>
+      <article class="api-item" id="laws-law_sylvester_dim" data-api-key="laws:law_sylvester_dim">
+        <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_sylvester_dim</span>(Int32, Int32) -&gt; Bool</div>
+        <div class="api-desc"><p>Sylvester matrix dimension for polynomials of degrees m and n is m + n.</p></div>
       </article>
       <article class="api-item" id="laws-law_sym_mat_det_size" data-api-key="laws:law_sym_mat_det_size">
         <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">law_sym_mat_det_size</span>(Int32) -&gt; Bool</div>

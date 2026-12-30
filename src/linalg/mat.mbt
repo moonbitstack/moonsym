@@ -35,7 +35,6 @@ pub fn bareiss_det(arena : @expr.SymArena, m : SymMat) -> @expr.ExprId {
   if n == 1 {
     return m.at(0, 0)
   }
-  // Check if all entries are rational constants for exact fraction-free Bareiss.
   let mat : Array[Array[(Int64, Int64)]] = []
   let mut all_rat = true
   for r = 0; r < n; r = r + 1 {
@@ -55,36 +54,14 @@ pub fn bareiss_det(arena : @expr.SymArena, m : SymMat) -> @expr.ExprId {
     mat.push(row)
   }
   if all_rat {
-    let gcd_local = fn(a : Int64, b : Int64) -> Int64 {
-      let mut x = if a < 0L { -a } else { a }
-      let mut y = if b < 0L { -b } else { b }
-      while y != 0L {
-        let t = x % y
-        x = y
-        y = t
-      }
-      if x == 0L {
-        1L
-      } else {
-        x
-      }
-    }
-    let norm_local = fn(num : Int64, den : Int64) -> (Int64, Int64) {
-      if den == 0L {
-        return (0L, 1L)
-      }
-      let s = if den < 0L { -1L } else { 1L }
-      let g = gcd_local(num, den)
-      (num * s / g, den * s / g)
-    }
     let mul_r = fn(a : (Int64, Int64), b : (Int64, Int64)) -> (Int64, Int64) {
-      norm_local(a.0 * b.0, a.1 * b.1)
+      rat_norm(a.0 * b.0, a.1 * b.1)
     }
     let sub_r = fn(a : (Int64, Int64), b : (Int64, Int64)) -> (Int64, Int64) {
-      norm_local(a.0 * b.1 - b.0 * a.1, a.1 * b.1)
+      rat_norm(a.0 * b.1 - b.0 * a.1, a.1 * b.1)
     }
     let div_r = fn(a : (Int64, Int64), b : (Int64, Int64)) -> (Int64, Int64) {
-      norm_local(a.0 * b.1, a.1 * b.0)
+      rat_norm(a.0 * b.1, a.1 * b.0)
     }
     let mut prev_pivot = (1L, 1L)
     let mut sign = 1L
@@ -118,7 +95,6 @@ pub fn bareiss_det(arena : @expr.SymArena, m : SymMat) -> @expr.ExprId {
     let final_v = mat[n - 1][n - 1]
     return arena.rat(sign * final_v.0, final_v.1)
   }
-  // Symbolic fallback: cofactor expansion.
   if n == 2 {
     return arena.sub(
       arena.mul(m.at(0, 0), m.at(1, 1)),
@@ -296,39 +272,67 @@ pub fn solve_linear(
 }
 
 ///|
-/// Compute the exact inverse `A^(-1)` of a square rational matrix via Gauss-Jordan elimination.
+/// Compute the exact inverse `A^(-1)` of a square matrix. Uses Gauss-Jordan
+/// elimination for constant rational matrices and closed-form symbolic adjugate
+/// inversion for 1x1 and 2x2 symbolic matrices.
 pub fn inv(arena : @expr.SymArena, m : SymMat) -> SymMat? {
   let n = m.rows
   if n == 0 || m.cols != n {
     return None
   }
-  guard extract_rat_mat(arena, m) is Some(raw) else { return None }
-  let aug : Array[Array[(Int64, Int64)]] = []
-  for r = 0; r < n; r = r + 1 {
-    let row = raw[r].copy()
-    for c = 0; c < n; c = c + 1 {
-      row.push(if r == c { (1L, 1L) } else { (0L, 1L) })
+  if extract_rat_mat(arena, m) is Some(raw) {
+    let aug : Array[Array[(Int64, Int64)]] = []
+    for r = 0; r < n; r = r + 1 {
+      let row = raw[r].copy()
+      for c = 0; c < n; c = c + 1 {
+        row.push(if r == c { (1L, 1L) } else { (0L, 1L) })
+      }
+      aug.push(row)
     }
-    aug.push(row)
-  }
-  let (red, pivs) = rref_raw(aug)
-  if pivs.length() < n {
-    return None
-  }
-  for r = 0; r < n; r = r + 1 {
-    if pivs[r] != r {
+    let (red, pivs) = rref_raw(aug)
+    if pivs.length() < n {
       return None
     }
-  }
-  let inv_mat : Array[Array[(Int64, Int64)]] = []
-  for r = 0; r < n; r = r + 1 {
-    let row : Array[(Int64, Int64)] = []
-    for c = 0; c < n; c = c + 1 {
-      row.push(red[r][n + c])
+    for r = 0; r < n; r = r + 1 {
+      if pivs[r] != r {
+        return None
+      }
     }
-    inv_mat.push(row)
+    let inv_mat : Array[Array[(Int64, Int64)]] = []
+    for r = 0; r < n; r = r + 1 {
+      let row : Array[(Int64, Int64)] = []
+      for c = 0; c < n; c = c + 1 {
+        row.push(red[r][n + c])
+      }
+      inv_mat.push(row)
+    }
+    return Some(pack_rat_mat(arena, inv_mat))
   }
-  Some(pack_rat_mat(arena, inv_mat))
+  // Symbolic closed-form fallback for 1x1 and 2x2 matrices.
+  if n == 1 {
+    let e = m.at(0, 0)
+    if arena.is_zero(e) {
+      return None
+    }
+    return Some(SymMat::new(1, 1, [arena.pow(e, -1)]))
+  }
+  if n == 2 {
+    let d = det(arena, m)
+    if arena.is_zero(d) {
+      return None
+    }
+    let inv_d = arena.pow(d, -1)
+    let neg_one = arena.int(-1L)
+    return Some(
+      SymMat::new(2, 2, [
+        arena.mul(m.at(1, 1), inv_d),
+        arena.mul(arena.mul(neg_one, m.at(0, 1)), inv_d),
+        arena.mul(arena.mul(neg_one, m.at(1, 0)), inv_d),
+        arena.mul(m.at(0, 0), inv_d),
+      ]),
+    )
+  }
+  None
 }
 
 ///|
@@ -355,57 +359,4 @@ pub fn nullspace(
     basis.push(vec)
   }
   basis
-}
-
-///|
-/// Compute closed-form exact eigenvalues for 1x1 and 2x2 rational matrices.
-pub fn eigenvalues_exact(arena : @expr.SymArena, m : SymMat) -> Array[Double] {
-  let n = m.rows
-  if m.cols != n {
-    return []
-  }
-  let eval_entry = fn(r : Int32, c : Int32) -> Double {
-    arena.eval(m.at(r, c), Map([]))
-  }
-  if n == 1 {
-    return [eval_entry(0, 0)]
-  }
-  if n == 2 {
-    let a = eval_entry(0, 0)
-    let b = eval_entry(0, 1)
-    let c = eval_entry(1, 0)
-    let d = eval_entry(1, 1)
-    let tr = a + d
-    let det_v = a * d - b * c
-    let disc = tr * tr - 4.0 * det_v
-    if disc >= 0.0 {
-      let s = disc.sqrt()
-      return [(tr + s) * 0.5, (tr - s) * 0.5]
-    }
-  }
-  []
-}
-
-///|
-/// Computes `det(lambda*I - m)`.
-/// 
-/// `lambda_var` is the name given to the eigenvalue variable in the result.
-pub fn char_poly(
-  arena : @expr.SymArena,
-  m : SymMat,
-  lambda_var : String,
-) -> @expr.ExprId {
-  let n = m.rows
-  let lam = arena.sym(lambda_var)
-  let shifted : Array[@expr.ExprId] = []
-  for r = 0; r < n; r = r + 1 {
-    for c = 0; c < n; c = c + 1 {
-      if r == c {
-        shifted.push(arena.sub(lam, m.at(r, c)))
-      } else {
-        shifted.push(arena.mul(arena.int(-1L), m.at(r, c)))
-      }
-    }
-  }
-  det(arena, SymMat::new(n, n, shifted))
 }

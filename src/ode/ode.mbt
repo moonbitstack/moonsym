@@ -104,7 +104,7 @@ pub fn solve_separable(
 
 ///|
 /// Verify whether `M(x, y) dx + N(x, y) dy = 0` is an exact differential equation
-/// (`dM/dy == dN/dx`) via numeric sampling of symbolic partial derivatives.
+/// (`dM/dy == dN/dx`) via symbolic simplification first, then numeric sampling.
 pub fn is_exact(
   arena : @expr.SymArena,
   m : @expr.ExprId,
@@ -114,6 +114,9 @@ pub fn is_exact(
 ) -> Bool {
   let dmdy = @cas.diff(arena, m, y_var)
   let dndx = @cas.diff(arena, n, x_var)
+  if arena.is_zero(arena.simplify(arena.sub(dmdy, dndx))) {
+    return true
+  }
   for pt in [(1.0, 2.0), (0.5, -1.5), (2.3, 0.7)] {
     let env : Map[String, Double] = Map([(x_var, pt.0), (y_var, pt.1)])
     if (arena.eval(dmdy, env) - arena.eval(dndx, env)).abs() > 1.0e-7 {

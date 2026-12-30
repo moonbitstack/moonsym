@@ -3,10 +3,15 @@ package "moonbitstack/moonsym/expr"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonnum",
+  "moonbitstack/moonward",
 }
 
 // Values
 pub fn expr_cost(SymArena, ExprId) -> Int32
+
+pub let simplify_preset : SimplifyConfig
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -14,8 +19,14 @@ pub(all) suberror SymError {
   ParseError(msg~ : String, pos~ : Int32)
 }
 pub impl Show for SymError
+pub impl @moonward.ErrorClassified for SymError
 
 // Types and methods
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct DefaultCostModel {
+}
+pub impl CostModel for DefaultCostModel
+
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) struct ExprId {
   id : Int32
@@ -47,6 +58,23 @@ pub(all) struct RewriteRule {
   apply : (SymArena, ExprId) -> ExprId?
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) struct RewriteStep {
+  rule : String
+  from : ExprId
+  to : ExprId
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SimplifyConfig {
+  max_iters : Int32
+  node_limit : Int32
+  use_egraph : Bool
+  explanations : Bool
+}
+pub fn SimplifyConfig::resolve(config? : Self, max_iters? : Int32, node_limit? : Int32, use_egraph? : Bool, explanations? : Bool, wins? : @moonknob.Wins) -> Self
+pub impl @moonknob.Mergeable for SimplifyConfig
+
 pub struct SymArena {
   nodes : Array[ExprNode]
 }
@@ -54,11 +82,15 @@ pub fn SymArena::abs(Self, ExprId) -> ExprId
 pub fn SymArena::acos(Self, ExprId) -> ExprId
 pub fn SymArena::add(Self, ExprId, ExprId) -> ExprId
 pub fn SymArena::asin(Self, ExprId) -> ExprId
+#alias("_[_]")
+pub fn SymArena::at(Self, ExprId) -> ExprNode
 pub fn SymArena::atan(Self, ExprId) -> ExprId
 pub fn SymArena::cos(Self, ExprId) -> ExprId
 pub fn SymArena::cosh(Self, ExprId) -> ExprId
 pub fn SymArena::eval(Self, ExprId, Map[String, Double]) -> Double
+pub fn SymArena::eval_exact(Self, ExprId, Map[String, @moonnum.Fraction]) -> @moonnum.Fraction?
 pub fn SymArena::exp(Self, ExprId) -> ExprId
+pub fn SymArena::explain_simplify(Self, ExprId, cost? : &CostModel, config? : SimplifyConfig, custom_rules? : Array[RewriteRule]) -> (ExprId, Array[RewriteStep])
 pub fn SymArena::int(Self, Int64) -> ExprId
 pub fn SymArena::intern(Self, ExprNode) -> ExprId
 pub fn SymArena::is_one(Self, ExprId) -> Bool
@@ -73,6 +105,7 @@ pub fn SymArena::pow(Self, ExprId, Int32) -> ExprId
 pub fn SymArena::rat(Self, Int64, Int64) -> ExprId
 pub fn SymArena::simplify(Self, ExprId, custom_rules? : Array[RewriteRule], max_iters? : Int32) -> ExprId
 pub fn SymArena::simplify_egraph_equiv(Self, ExprId, ExprId) -> Bool
+pub fn SymArena::simplify_with(Self, ExprId, cost? : &CostModel, config? : SimplifyConfig, custom_rules? : Array[RewriteRule]) -> ExprId
 pub fn SymArena::sin(Self, ExprId) -> ExprId
 pub fn SymArena::sinh(Self, ExprId) -> ExprId
 pub fn SymArena::sub(Self, ExprId, ExprId) -> ExprId
@@ -85,3 +118,6 @@ pub fn SymArena::to_smt2(Self, ExprId) -> String
 // Type aliases
 
 // Traits
+pub(open) trait CostModel {
+  fn node_cost(Self, SymArena, ExprId) -> Int32
+}

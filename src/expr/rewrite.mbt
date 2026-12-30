@@ -40,11 +40,43 @@ pub fn expr_cost(arena : SymArena, id : ExprId) -> Int32 {
 }
 
 ///|
-fn simplify_once(
+fn eval_cost(arena : SymArena, id : ExprId, cost : &CostModel?) -> Int32 {
+  match cost {
+    Some(cm) => cm.node_cost(arena, id)
+    None => expr_cost(arena, id)
+  }
+}
+
+///|
+fn split_coeff(arena : SymArena, id : ExprId) -> (Int64, Int64, ExprId) {
+  match arena.node(id) {
+    Mul(xs) if xs.length() >= 2 =>
+      match arena.node(xs[0]) {
+        Rat(n, d) => {
+          let rest = if xs.length() == 2 {
+            xs[1]
+          } else {
+            let tail : Array[ExprId] = []
+            for i = 1; i < xs.length(); i = i + 1 {
+              tail.push(xs[i])
+            }
+            arena.intern(ExprNode::Mul(tail))
+          }
+          (n, d, rest)
+        }
+        _ => (1L, 1L, id)
+      }
+    _ => (1L, 1L, id)
+  }
+}
+
+///|
+fn simplify_step(
   arena : SymArena,
   id : ExprId,
   custom_rules : Array[RewriteRule],
-) -> ExprId {
+  cost : &CostModel?,
+) -> (ExprId, String) {
   let node = arena.node(id)
   let base = match node {
     Add(xs) => {
@@ -52,7 +84,7 @@ fn simplify_once(
       let mut rat_d = 1L
       let others : Array[ExprId] = []
       for x in xs {
-        let sx = simplify_once(arena, x, custom_rules)
+        let (sx, _) = simplify_step(arena, x, custom_rules, cost)
         match arena.node(sx) {
           Rat(n, d) => {
             let (nn, dd) = norm_rat(rat_n * d + n * rat_d, rat_d * d)
@@ -66,19 +98,24 @@ fn simplify_once(
           _ => others.push(sx)
         }
       }
-      // Combine identical terms: x + x -> 2*x
-      let counts : Array[(ExprId, Int64)] = []
+      // Combine like terms with rational coefficients: a*x + b*x -> (a+b)*x
+      let counts : Array[(ExprId, Int64, Int64)] = []
       for o in others {
+        let (cn, cd, base_o) = split_coeff(arena, o)
         let mut found = false
         for i = 0; i < counts.length(); i = i + 1 {
-          if counts[i].0 == o {
-            counts[i] = (o, counts[i].1 + 1L)
+          if counts[i].0 == base_o {
+            let (nn, dd) = norm_rat(
+              counts[i].1 * cd + cn * counts[i].2,
+              counts[i].2 * cd,
+            )
+            counts[i] = (base_o, nn, dd)
             found = true
             break
           }
         }
         if !found {
-          counts.push((o, 1L))
+          counts.push((base_o, cn, cd))
         }
       }
       let mut acc = if rat_n != 0L {
@@ -86,11 +123,14 @@ fn simplify_once(
       } else {
         arena.int(0L)
       }
-      for pair in counts {
-        let term = if pair.1 == 1L {
-          pair.0
+      for entry in counts {
+        if entry.1 == 0L {
+          continue
+        }
+        let term = if entry.1 == entry.2 {
+          entry.0
         } else {
-          arena.mul(arena.int(pair.1), pair.0)
+          arena.mul(arena.rat(entry.1, entry.2), entry.0)
         }
         acc = arena.add(acc, term)
       }
@@ -101,9 +141,9 @@ fn simplify_once(
       let mut rat_d = 1L
       let others : Array[ExprId] = []
       for x in xs {
-        let sx = simplify_once(arena, x, custom_rules)
+        let (sx, _) = simplify_step(arena, x, custom_rules, cost)
         match arena.node(sx) {
-          Rat(0L, _) => return arena.int(0L)
+          Rat(0L, _) => return (arena.int(0L), "mul-zero")
           Rat(n, d) => {
             let (nn, dd) = norm_rat(rat_n * n, rat_d * d)
             rat_n = nn
@@ -116,7 +156,6 @@ fn simplify_once(
           _ => others.push(sx)
         }
       }
-      // Combine identical factors: x * x -> x^2
       let pows : Array[(ExprId, Int32)] = []
       for o in others {
         let (base_id, exp) = match arena.node(o) {
@@ -142,36 +181,36 @@ fn simplify_once(
       acc
     }
     Pow(b, e) => {
-      let sb = simplify_once(arena, b, custom_rules)
+      let (sb, _) = simplify_step(arena, b, custom_rules, cost)
       match arena.node(sb) {
         Pow(inner, e2) => arena.pow(inner, e2 * e)
         _ => arena.pow(sb, e)
       }
     }
-    Sin(x) => arena.sin(simplify_once(arena, x, custom_rules))
-    Cos(x) => arena.cos(simplify_once(arena, x, custom_rules))
+    Sin(x) => arena.sin(simplify_step(arena, x, custom_rules, cost).0)
+    Cos(x) => arena.cos(simplify_step(arena, x, custom_rules, cost).0)
     Exp(x) => {
-      let sx = simplify_once(arena, x, custom_rules)
+      let (sx, _) = simplify_step(arena, x, custom_rules, cost)
       match arena.node(sx) {
         Ln(u) => u
         _ => arena.exp(sx)
       }
     }
     Ln(x) => {
-      let sx = simplify_once(arena, x, custom_rules)
+      let (sx, _) = simplify_step(arena, x, custom_rules, cost)
       match arena.node(sx) {
         Exp(u) => u
         _ => arena.ln(sx)
       }
     }
-    Sinh(x) => arena.sinh(simplify_once(arena, x, custom_rules))
-    Cosh(x) => arena.cosh(simplify_once(arena, x, custom_rules))
-    Tanh(x) => arena.tanh(simplify_once(arena, x, custom_rules))
-    Asin(x) => arena.asin(simplify_once(arena, x, custom_rules))
-    Acos(x) => arena.acos(simplify_once(arena, x, custom_rules))
-    Atan(x) => arena.atan(simplify_once(arena, x, custom_rules))
+    Sinh(x) => arena.sinh(simplify_step(arena, x, custom_rules, cost).0)
+    Cosh(x) => arena.cosh(simplify_step(arena, x, custom_rules, cost).0)
+    Tanh(x) => arena.tanh(simplify_step(arena, x, custom_rules, cost).0)
+    Asin(x) => arena.asin(simplify_step(arena, x, custom_rules, cost).0)
+    Acos(x) => arena.acos(simplify_step(arena, x, custom_rules, cost).0)
+    Atan(x) => arena.atan(simplify_step(arena, x, custom_rules, cost).0)
     Abs(x) => {
-      let sx = simplify_once(arena, x, custom_rules)
+      let (sx, _) = simplify_step(arena, x, custom_rules, cost)
       match arena.node(sx) {
         Abs(inner) => arena.abs(inner)
         _ => arena.abs(sx)
@@ -181,45 +220,58 @@ fn simplify_once(
       arena.piecewise(
         branches.map(fn(br) {
           (
-            simplify_once(arena, br.0, custom_rules),
-            simplify_once(arena, br.1, custom_rules),
+            simplify_step(arena, br.0, custom_rules, cost).0,
+            simplify_step(arena, br.1, custom_rules, cost).0,
           )
         }),
       )
     _ => id
   }
   let mut best = base
-  let mut best_cost = expr_cost(arena, base)
-  // Built-in algebraic identities: sin^2(u) + cos^2(u) -> 1
+  let mut best_cost = eval_cost(arena, base, cost)
+  let mut rule_name = "fold"
   if arena.node(best) is Add([t1, t2]) {
     match (arena.node(t1), arena.node(t2)) {
       (Pow(a, 2), Pow(b, 2)) =>
         match (arena.node(a), arena.node(b)) {
           (Sin(u), Cos(v)) | (Cos(u), Sin(v)) if u == v => {
             best = arena.int(1L)
-            best_cost = 1
+            best_cost = eval_cost(arena, best, cost)
+            rule_name = "pythagorean"
           }
           _ => ()
+        }
+      (Pow(a, 2), Mul([c, p2])) | (Mul([c, p2]), Pow(a, 2)) =>
+        if arena.node(c) is Rat(-1L, 1L) && arena.node(p2) is Pow(b, 2) {
+          match (arena.node(a), arena.node(b)) {
+            (Cosh(u), Sinh(v)) if u == v => {
+              best = arena.int(1L)
+              best_cost = eval_cost(arena, best, cost)
+              rule_name = "hyperbolic-pythagorean"
+            }
+            _ => ()
+          }
         }
       _ => ()
     }
   }
   for rule in custom_rules {
     if (rule.apply)(arena, best) is Some(cand) {
-      let cc = expr_cost(arena, cand)
+      let cc = eval_cost(arena, cand, cost)
       if cc < best_cost {
         best = cand
         best_cost = cc
+        rule_name = rule.name
       }
     }
   }
-  best
+  (best, rule_name)
 }
 
 ///|
 /// Simplify `id` to a lower-cost equivalent expression using algebraic folding,
-/// inverse-function cancellation (`exp(ln(x))`, `ln(exp(x))`), Pythagorean identity,
-/// and optional user-supplied `custom_rules`.
+/// inverse-function cancellation (`exp(ln(x))`, `ln(exp(x))`), Pythagorean and
+/// hyperbolic identities, and optional user-supplied `custom_rules`.
 pub fn SymArena::simplify(
   self : SymArena,
   id : ExprId,
@@ -228,7 +280,7 @@ pub fn SymArena::simplify(
 ) -> ExprId {
   let mut cur = id
   for _i = 0; _i < max_iters; _i = _i + 1 {
-    let next = simplify_once(self, cur, custom_rules)
+    let (next, _) = simplify_step(self, cur, custom_rules, None)
     if next == cur {
       break
     }

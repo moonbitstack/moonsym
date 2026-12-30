@@ -1,9 +1,6 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moonsym/expr",
   "moonbitstack/moonsym/poly",
   "moonbitstack/moonsmt",
 }
-
-import {
-  "moonbitlang/core/math",
-} for "test"

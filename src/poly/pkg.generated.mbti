@@ -8,19 +8,27 @@ import {
 // Values
 pub fn apart(Poly, Poly, String) -> (Poly, Array[PartialFractionTerm])
 
+pub fn eval_poly(Poly, Map[String, Double]) -> Double
+
+pub fn f4_macaulay_step(Array[(Poly, Poly)], Array[Poly], Array[String], MonomialOrder) -> Array[Poly]
+
 pub fn factor(Poly, String) -> Array[Poly]
 
 pub fn factor_uni(Poly, String) -> (Int64, Int64, Array[Poly])
 
-pub fn groebner(Array[Poly], Array[String], order? : MonomialOrder) -> Array[Poly]
+pub fn groebner(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -> Array[Poly]
 
 pub fn groebner_buchberger(Array[Poly], Array[String]) -> Array[Poly]
 
-pub fn groebner_f4(Array[Poly], Array[String], order? : MonomialOrder) -> Array[Poly]
+pub fn groebner_f4(Array[Poly], Array[String], order? : MonomialOrder, max_basis? : Int32) -> Array[Poly]
+
+pub fn isolate_real_roots(Poly, String, tol? : Double) -> Array[Double]
 
 pub fn poly_gcd(Poly, Poly, String) -> Poly
 
 pub fn resultant(Poly, Poly, String) -> Int64
+
+pub fn solve_poly_system(Array[Poly], Array[String]) -> Array[Map[String, Double]]
 
 pub fn sqf_list(Poly, String) -> Array[(Poly, Int32)]
 

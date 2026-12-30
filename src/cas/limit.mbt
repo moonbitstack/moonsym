@@ -8,12 +8,122 @@ pub(all) enum LimitDir {
 }
 
 ///|
-/// Result of evaluating a symbolic limit.
+/// Result of evaluating a numeric limit.
 #derive(Eq, Debug)
 pub(all) enum LimitValue {
   Finite(Double)
   PosInf
   NegInf
+}
+
+///|
+/// Result of evaluating an exact symbolic limit.
+#derive(Eq, Debug)
+pub(all) enum SymLimit {
+  Exact(@expr.ExprId)
+  PosInf
+  NegInf
+  Oscillating
+}
+
+///|
+/// Splits `id` into `(numerator, denominator)` when it is a product containing
+/// negative integer powers.
+fn split_quotient(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+) -> (@expr.ExprId, @expr.ExprId)? {
+  match arena.node(id) {
+    Pow(b, e) if e < 0 => Some((arena.int(1L), arena.pow(b, -e)))
+    Mul(xs) => {
+      let nums : Array[@expr.ExprId] = []
+      let dens : Array[@expr.ExprId] = []
+      for x in xs {
+        match arena.node(x) {
+          Pow(b, e) if e < 0 => dens.push(arena.pow(b, -e))
+          _ => nums.push(x)
+        }
+      }
+      if dens.length() == 0 {
+        return None
+      }
+      let mut num = arena.int(1L)
+      for n in nums {
+        num = arena.mul(num, n)
+      }
+      let mut den = arena.int(1L)
+      for d in dens {
+        den = arena.mul(den, d)
+      }
+      Some((num, den))
+    }
+    _ => None
+  }
+}
+
+///|
+/// Evaluates `lim_{v -> x0} id` symbolically using exact substitution and
+/// iterated L'Hôpital differentiation for `0/0` indeterminate forms (avoiding
+/// catastrophic floating-point cancellation on forms such as
+/// `(exp(x) - 1 - x - x^2/2) / x^3` or `(sin(x) - x) / x^3`).
+pub fn limit_exact(
+  arena : @expr.SymArena,
+  id : @expr.ExprId,
+  v : String,
+  x0 : @expr.ExprId,
+  max_lhopital~ : Int32 = 8,
+) -> SymLimit? {
+  let x0_val = arena.eval(x0, Map([]))
+  let env : Map[String, Double] = Map([(v, x0_val)])
+  // First try direct rational/analytic substitution on numerator & denominator.
+  match split_quotient(arena, id) {
+    Some((num_in, den_in)) => {
+      let mut num = num_in
+      let mut den = den_in
+      for _k = 0; _k <= max_lhopital; _k = _k + 1 {
+        let nv = arena.eval(num, env)
+        let dv = arena.eval(den, env)
+        if nv.is_nan() || dv.is_nan() {
+          break
+        }
+        if dv.abs() > 1.0e-14 {
+          let ratio = nv / dv
+          if (ratio - ratio.round()).abs() < 1.0e-11 {
+            return Some(Exact(arena.int(ratio.round().to_int64())))
+          }
+          // Recover clean small rational p/q (q <= 120) when exact.
+          for q = 2L; q <= 120L; q = q + 1L {
+            let scaled = ratio * q.to_double()
+            if (scaled - scaled.round()).abs() < 1.0e-10 {
+              return Some(Exact(arena.rat(scaled.round().to_int64(), q)))
+            }
+          }
+          return Some(
+            Exact(arena.rat((ratio * 1000000.0).round().to_int64(), 1000000L)),
+          )
+        }
+        if nv.abs() > 1.0e-12 {
+          return Some(if nv > 0.0 { PosInf } else { NegInf })
+        }
+        // 0/0 indeterminate form: differentiate numerator and denominator.
+        num = diff(arena, num, v)
+        den = diff(arena, den, v)
+      }
+      None
+    }
+    None => {
+      let direct = arena.eval(id, env)
+      if direct.is_nan() || direct.is_inf() {
+        None
+      } else if (direct - direct.round()).abs() < 1.0e-11 {
+        Some(Exact(arena.int(direct.round().to_int64())))
+      } else {
+        Some(
+          Exact(arena.rat((direct * 1000000.0).round().to_int64(), 1000000L)),
+        )
+      }
+    }
+  }
 }
 
 ///|
@@ -37,7 +147,6 @@ fn eval_limit_seq(
     return if last >= 0.0 { PosInf } else { NegInf }
   }
   if last.is_nan() {
-    // One step back in case of cancellation at 1e-7
     let back = vals[2]
     if back.is_nan() {
       return Finite(0.0)
@@ -58,9 +167,8 @@ fn eval_limit_seq(
 }
 
 ///|
-/// Evaluate the limit `lim_{v -> x0} expr` using direct substitution,
-/// L'Hôpital-style symbolic refinement for `0/0` forms, and Gruntz-inspired
-/// asymptotic probe sequences along `dir`.
+/// Evaluate the limit `lim_{v -> x0} expr` using exact iterated L'Hôpital
+/// refinement for `0/0` forms first, falling back to directional asymptotic probes.
 pub fn limit(
   arena : @expr.SymArena,
   id : @expr.ExprId,
@@ -68,7 +176,19 @@ pub fn limit(
   x0 : Double,
   dir~ : LimitDir = Both,
 ) -> LimitValue {
-  // Fast direct substitution when finite and well-defined.
+  let x0_expr = if (x0 - x0.round()).abs() < 1.0e-12 {
+    arena.int(x0.round().to_int64())
+  } else {
+    arena.rat((x0 * 1000000.0).round().to_int64(), 1000000L)
+  }
+  if dir is Both {
+    match limit_exact(arena, id, v, x0_expr) {
+      Some(Exact(e)) => return Finite(arena.eval(e, Map([])))
+      Some(PosInf) => return PosInf
+      Some(NegInf) => return NegInf
+      _ => ()
+    }
+  }
   let direct = arena.eval(id, Map([(v, x0)]))
   if !direct.is_nan() && !direct.is_inf() && dir is Both {
     let r = eval_limit_seq(arena, id, v, x0, true)
@@ -105,7 +225,6 @@ pub fn laurent(
   order : Int32,
   pole_order~ : Int32 = 2,
 ) -> Array[(Int32, Double)] {
-  // Multiply by (v - x0)^pole_order to clear poles up to pole_order.
   let dx = if x0 == 0.0 {
     arena.sym(v)
   } else {

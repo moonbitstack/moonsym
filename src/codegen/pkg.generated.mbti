@@ -12,6 +12,12 @@ pub fn compile_float_tape(@expr.SymArena, Array[@expr.ExprId], Array[String]) ->
 
 pub fn cse(@expr.SymArena, Array[@expr.ExprId]) -> CseProgram
 
+pub fn emit_mbt(CseProgram, Array[String], fn_name? : String) -> String
+
+pub fn emit_target(CseProgram, &CodegenTarget, Array[String], String) -> String
+
+pub fn emit_wgsl(CseProgram, Array[String], fn_name? : String) -> String
+
 pub fn eval_grad(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Double]) -> Array[Double]
 
 pub fn eval_hvp(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Double], ArrayView[Double]) -> Array[Double]
@@ -20,6 +26,8 @@ pub fn eval_i32_vm(@expr.SymArena, @expr.ExprId, Array[String], ArrayView[Int32]
 
 pub fn eval_sparse_jacobian(@expr.SymArena, Array[SparseEntry], Array[String], ArrayView[Double]) -> Array[Double]
 
+pub fn horner(@expr.SymArena, @expr.ExprId, Array[String]) -> @expr.ExprId
+
 pub fn lower_f64_to_ir(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> @ir.Module raise @ir.Refused
 
 pub fn lower_i32_to_elf64(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
@@ -27,6 +35,10 @@ pub fn lower_i32_to_elf64(@expr.SymArena, @expr.ExprId, Array[String], fn_name? 
 pub fn lower_i32_to_ir(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String, opt? : Bool) -> @ir.Module raise @ir.Refused
 
 pub fn lower_i32_to_wasm(@expr.SymArena, @expr.ExprId, Array[String], fn_name? : String) -> Bytes raise @ir.Refused
+
+pub fn mul_count(@expr.SymArena, @expr.ExprId) -> Int32
+
+pub fn optimize_cse(@expr.SymArena, Array[@expr.ExprId], Array[String]) -> CseProgram
 
 pub fn sparse_hessian(@expr.SymArena, @expr.ExprId, Array[String]) -> Array[SparseEntry]
 
@@ -75,6 +87,11 @@ pub struct FloatWorkspace {
 }
 pub fn FloatWorkspace::for_tape(FloatTape) -> Self
 
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct MbtTarget {
+}
+pub impl CodegenTarget for MbtTarget
+
 #derive(Eq, @debug.Debug)
 pub struct SparseEntry {
   row : Int32
@@ -82,6 +99,15 @@ pub struct SparseEntry {
   expr : @expr.ExprId
 }
 
+#derive(Default, Eq, @debug.Debug)
+pub(all) struct WgslTarget {
+}
+pub impl CodegenTarget for WgslTarget
+
 // Type aliases
 
 // Traits
+pub(open) trait CodegenTarget {
+  fn target_name(Self) -> String
+  fn emit_program(Self, CseProgram, Array[String], String) -> String
+}

@@ -136,11 +136,13 @@ fn reduce_ord(
 }
 
 ///|
-/// Compute a monic Gröbner basis under the selected monomial order (`Lex`, `Grlex`, or `Grevlex`).
+/// Compute a monic Gröbner basis under the selected monomial order (`Lex`, `Grlex`, or `Grevlex`)
+/// with Buchberger's first (coprime leading monomials) criterion pruning.
 pub fn groebner(
   gens : Array[Poly],
   vars : Array[String],
   order~ : MonomialOrder = Lex,
+  max_basis~ : Int32 = 128,
 ) -> Array[Poly] {
   let basis : Array[Poly] = []
   for g in gens {
@@ -158,15 +160,11 @@ pub fn groebner(
           leading_term_ord(basis[j], vars, order),
         ) {
         (Some(lt_i), Some(lt_j)) => {
-          let lcm : Map[String, Int32] = Map([])
-          for v in vars {
-            let ei = lt_i.powers.get(v).unwrap_or(0)
-            let ej = lt_j.powers.get(v).unwrap_or(0)
-            let m = if ei >= ej { ei } else { ej }
-            if m > 0 {
-              lcm[v] = m
-            }
+          if coprime_lm(lt_i, lt_j, vars) {
+            j = j + 1
+            continue
           }
+          let lcm = lcm_monomials(lt_i, lt_j, vars)
           let pi_pows : Map[String, Int32] = Map([])
           let pj_pows : Map[String, Int32] = Map([])
           for v, m in lcm {
@@ -193,7 +191,7 @@ pub fn groebner(
             vars,
             order,
           )
-          if !r.is_zero() && !basis.contains(r) && basis.length() < 24 {
+          if !r.is_zero() && !basis.contains(r) && basis.length() < max_basis {
             basis.push(r)
           }
         }
@@ -207,22 +205,69 @@ pub fn groebner(
 }
 
 ///|
-/// Compute a reduced Gröbner basis via F4-style batch S-polynomial selection and inter-reduction.
+/// Compute a reduced Gröbner basis via Faugère's F4 symbolic preprocessing,
+/// sparse Macaulay matrix Gaussian elimination, and inter-reduction.
 pub fn groebner_f4(
   gens : Array[Poly],
   vars : Array[String],
   order~ : MonomialOrder = Grevlex,
+  max_basis~ : Int32 = 128,
 ) -> Array[Poly] {
-  let raw = groebner(gens, vars, order~)
-  let reduced : Array[Poly] = []
-  for i = 0; i < raw.length(); i = i + 1 {
-    let others : Array[Poly] = []
-    for j = 0; j < raw.length(); j = j + 1 {
-      if i != j {
-        others.push(raw[j])
+  let basis : Array[Poly] = []
+  for g in gens {
+    if !g.is_zero() {
+      basis.push(make_monic_ord(g, vars, order))
+    }
+  }
+  let pairs : Array[(Poly, Poly)] = []
+  for i = 0; i < basis.length(); i = i + 1 {
+    for j = 0; j < i; j = j + 1 {
+      pairs.push((basis[i], basis[j]))
+    }
+  }
+  let mut steps = 0
+  while pairs.length() > 0 && basis.length() < max_basis && steps < 32 {
+    steps = steps + 1
+    let batch : Array[(Poly, Poly)] = []
+    let take = if pairs.length() < 8 { pairs.length() } else { 8 }
+    for _k = 0; _k < take; _k = _k + 1 {
+      if pairs.pop() is Some(p) {
+        batch.push(p)
       }
     }
-    let r = make_monic_ord(reduce_ord(raw[i], others, vars, order), vars, order)
+    let added = f4_macaulay_step(batch, basis, vars, order)
+    for np in added {
+      if basis.length() >= max_basis {
+        break
+      }
+      let prev_len = basis.length()
+      basis.push(np)
+      for j = 0; j < prev_len; j = j + 1 {
+        match
+          (
+            leading_term_ord(np, vars, order),
+            leading_term_ord(basis[j], vars, order),
+          ) {
+          (Some(lt_a), Some(lt_b)) if !coprime_lm(lt_a, lt_b, vars) =>
+            pairs.push((np, basis[j]))
+          _ => ()
+        }
+      }
+    }
+  }
+  let reduced : Array[Poly] = []
+  for i = 0; i < basis.length(); i = i + 1 {
+    let others : Array[Poly] = []
+    for j = 0; j < basis.length(); j = j + 1 {
+      if i != j {
+        others.push(basis[j])
+      }
+    }
+    let r = make_monic_ord(
+      reduce_ord(basis[i], others, vars, order),
+      vars,
+      order,
+    )
     if !r.is_zero() && !reduced.contains(r) {
       reduced.push(r)
     }
