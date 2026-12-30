@@ -1,6 +1,6 @@
 name = "moonbitstack/moonsym"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -34,12 +34,12 @@ description = "Pure symbolic computer algebra system (CAS): hash-consed DAG, e-g
 source = "src"
 
 import {
-  "moonbitstack/moonstl@0.8.0",
-  "moonbitstack/moonnum@0.7.0",
-  "moonbitstack/moonast@0.6.0",
-  "moonbitstack/moonpsec@0.5.0",
-  "moonbitstack/moonsmt@0.2.0",
-  "moonbitstack/moonir@0.4.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonward@0.5.0",
+  "moonbitstack/moonstl@0.8.1",
+  "moonbitstack/moonnum@0.7.1",
+  "moonbitstack/moonast@0.6.1",
+  "moonbitstack/moonpsec@0.5.1",
+  "moonbitstack/moonsmt@0.3.0",
+  "moonbitstack/moonir@0.4.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonward@0.5.1",
 }
